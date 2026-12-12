@@ -504,7 +504,7 @@ Use [**api-workbench**](./api-workbench.rest) inside Visual Studio code with [RE
   "jwt": {
     "certificate": {
       "location": "certs/localhost.pfx",
-      "password": "test",
+      "password": "<your_password>",
       "rawData": ""
     },
     "issuer": "genocs-identities-service",
@@ -561,8 +561,8 @@ Use [**api-workbench**](./api-workbench.rest) inside Visual Studio code with [RE
     "logger": {
       "enabled": false
     },
-    "username": "guest",
-    "password": "guest",
+    "username": "<<your_username>>",
+    "password": "<<your_password>>",
     "virtualHost": "/",
     "port": 5672,
     "hostnames": [
@@ -617,14 +617,14 @@ Use [**api-workbench**](./api-workbench.rest) inside Visual Studio code with [RE
   "azureKeyVault": {
     "enabled": false,
     "name": "gnx-keyvault",
-    "managedIdentityId": "secret",
+    "managedIdentityId": "<<your_managed_identity_id>>",
   },
   "vault": {
     "enabled": false,
     "url": "http://localhost:8200",
     "authType": "token",
-    "token": "secret",
-    "username": "user",
+    "token": "<<your_token>>",
+    "username": "<<your_username>>",
     "password": "$HASHICORP_TOKEN",
     "kv": {
       "enabled": true,

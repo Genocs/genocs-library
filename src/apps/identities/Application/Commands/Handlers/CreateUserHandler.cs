@@ -10,8 +10,11 @@ using System.Text.RegularExpressions;
 
 namespace Genocs.Identities.Application.Commands.Handlers;
 
-public sealed class CreateUserHandler(IUserRepository userRepository, IPasswordService passwordService,
-    IMessageBroker messageBroker, ILogger<CreateUserHandler> logger) : ICommandHandler<CreateUser>
+public sealed class CreateUserHandler(
+    IUserRepository userRepository,
+    IPasswordService passwordService,
+    IMessageBroker messageBroker,
+    ILogger<CreateUserHandler> logger) : ICommandHandler<CreateUser>
 {
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IPasswordService _passwordService = passwordService;
@@ -31,14 +34,14 @@ public sealed class CreateUserHandler(IUserRepository userRepository, IPasswordS
             throw new InvalidEmailException(command.Email);
         }
 
-        var user = await _userRepository.GetByEmailAsync(command.Email);
+        var user = await _userRepository.GetByEmailAsync(command.Email, cancellationToken);
         if (user is { })
         {
             _logger.LogError($"Email already in use: {command.Email}");
             throw new EmailInUseException(command.Email);
         }
 
-        user = await _userRepository.GetByNameAsync(command.Name);
+        user = await _userRepository.GetByNameAsync(command.Name, cancellationToken);
         if (user is { })
         {
             _logger.LogError($"Name already in use: {command.Name}");
@@ -47,8 +50,8 @@ public sealed class CreateUserHandler(IUserRepository userRepository, IPasswordS
 
         string password = _passwordService.Hash(command.Password);
         user = new User(command.UserId, command.Email, command.Name, password, new List<string> { Roles.User }, DateTime.UtcNow, command.Permissions);
-        await _userRepository.AddAsync(user);
+        await _userRepository.AddAsync(user, cancellationToken);
         _logger.LogInformation($"Created an account for the user with ID: '{user.Id}'.");
-        await _messageBroker.PublishAsync(new UserCreated(user.Id, user.Name, user.Roles));
+        await _messageBroker.PublishAsync(cancellationToken, new UserCreated(user.Id, user.Name, user.Roles));
     }
 }

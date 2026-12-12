@@ -14,37 +14,37 @@ public class UserRepository : IUserRepository
         _repository = repository;
     }
 
-    public async Task<User?> GetAsync(AggregateId id)
+    public async Task<User?> GetAsync(AggregateId id, CancellationToken cancellationToken = default)
     {
-        var document = await _repository.GetAsync(id);
+        var document = await _repository.GetAsync(id, cancellationToken);
         return document?.ToEntity();
     }
 
-    public async Task<User?> GetByEmailAsync(string email)
+    public async Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(email))
         {
             return null;
         }
 
-        var document = await _repository.GetAsync(x => x.Email == email.ToLowerInvariant());
+        var document = await _repository.GetAsync(x => x.Email == email.ToLowerInvariant(), cancellationToken);
         return document?.ToEntity();
     }
 
-    public async Task<User?> GetByNameAsync(string name)
+    public async Task<User?> GetByNameAsync(string name, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
             return null;
         }
 
-        var document = await _repository.GetAsync(x => x.Name == name);
+        var document = await _repository.GetAsync(x => x.Name == name, cancellationToken);
         return document?.ToEntity();
     }
 
-    public Task AddAsync(User user)
-        => _repository.AddAsync(new UserDocument(user));
+    public Task AddAsync(User user, CancellationToken cancellationToken = default)
+        => _repository.AddAsync(new UserDocument(user), cancellationToken);
 
-    public Task UpdateAsync(User user)
-        => _repository.UpdateAsync(new UserDocument(user), CancellationToken.None);
+    public Task UpdateAsync(User user, CancellationToken cancellationToken = default)
+        => _repository.UpdateAsync(new UserDocument(user), cancellationToken);
 }

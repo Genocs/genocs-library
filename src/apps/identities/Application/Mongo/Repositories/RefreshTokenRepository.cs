@@ -9,15 +9,15 @@ public class RefreshTokenRepository(IMongoBaseRepository<RefreshTokenDocument, G
 {
     private readonly IMongoBaseRepository<RefreshTokenDocument, Guid> _repository = repository;
 
-    public async Task<RefreshToken?> GetAsync(string token)
+    public async Task<RefreshToken?> GetAsync(string token, CancellationToken cancellationToken = default)
     {
-        var refreshToken = await _repository.GetAsync(x => x.Token == token);
+        var refreshToken = await _repository.GetAsync(x => x.Token == token, cancellationToken);
         return refreshToken?.ToEntity();
     }
 
-    public Task AddAsync(RefreshToken refreshToken)
-        => _repository.AddAsync(new RefreshTokenDocument(refreshToken));
+    public Task AddAsync(RefreshToken refreshToken, CancellationToken cancellationToken = default)
+        => _repository.AddAsync(new RefreshTokenDocument(refreshToken), cancellationToken);
 
-    public Task UpdateAsync(RefreshToken refreshToken)
-        => _repository.UpdateAsync(new RefreshTokenDocument(refreshToken));
+    public Task UpdateAsync(RefreshToken refreshToken, CancellationToken cancellationToken = default)
+        => _repository.UpdateAsync(new RefreshTokenDocument(refreshToken), cancellationToken);
 }

@@ -16,8 +16,8 @@ public sealed class LockUserHandler(IUserRepository userRepository, IMessageBrok
         var user = await _userRepository.GetAsync(command.UserId) ?? throw new UserNotFoundException(command.UserId);
         if (user.Lock())
         {
-            await _userRepository.UpdateAsync(user);
-            await _messageBroker.PublishAsync(new UserLocked(user.Id));
+            await _userRepository.UpdateAsync(user, cancellationToken);
+            await _messageBroker.PublishAsync(cancellationToken, new UserLocked(user.Id));
         }
     }
 }

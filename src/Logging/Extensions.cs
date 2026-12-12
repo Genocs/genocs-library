@@ -236,14 +236,14 @@ public static class Extensions
         return app;
     }
 
-    private static async Task LevelSwitch(HttpContext context)
+    private static async Task LevelSwitch(HttpContext context, CancellationToken cancellationToken = default)
     {
         var service = context.RequestServices.GetService<ILoggingService>();
         if (service is null)
         {
             context.Response.StatusCode = StatusCodes.Status400BadRequest;
             context.Response.ContentType = "application/json";
-            await context.Response.WriteAsync("""{"error":"ILoggingService is not registered. Add UseLogging() to your Program.cs."}""");
+            await context.Response.WriteAsync("""{"error":"ILoggingService is not registered. Add UseLogging() to your Program.cs."}""", cancellationToken);
             return;
         }
 
@@ -255,7 +255,7 @@ public static class Extensions
         {
             context.Response.StatusCode = StatusCodes.Status400BadRequest;
             context.Response.ContentType = "application/json";
-            await context.Response.WriteAsync($"{{\"error\":\"Missing 'level' query parameter. Valid values: {validLevels}.\"}}");
+            await context.Response.WriteAsync($"{{\"error\":\"Missing 'level' query parameter. Valid values: {validLevels}.\"}}", cancellationToken);
             return;
         }
 
@@ -263,13 +263,13 @@ public static class Extensions
         {
             context.Response.StatusCode = StatusCodes.Status400BadRequest;
             context.Response.ContentType = "application/json";
-            await context.Response.WriteAsync($"{{\"error\":\"Invalid log level '{level}'. Valid values: {validLevels}.\"}}");
+            await context.Response.WriteAsync($"{{\"error\":\"Invalid log level '{level}'. Valid values: {validLevels}.\"}}", cancellationToken);
             return;
         }
 
         service.SetLoggingLevel(level);
         context.Response.StatusCode = StatusCodes.Status200OK;
         context.Response.ContentType = "application/json";
-        await context.Response.WriteAsync($"{{\"level\":\"{logLevel}\"}}");
+        await context.Response.WriteAsync($"{{\"level\":\"{logLevel}\"}}", cancellationToken);
     }
 }

@@ -49,7 +49,7 @@ builder.Services.AddCors(cors =>
 {
     cors.AddPolicy("cors", x =>
     {
-        x.AllowAnyOrigin()
+        x.WithOrigins("http://localhost:4200")
          .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD")
          .WithHeaders("Content-Type", "Authorization", "x-correlation-id");
     });

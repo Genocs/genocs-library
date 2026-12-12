@@ -14,13 +14,13 @@ public sealed class UnlockUserHandler(IUserRepository userRepository, IMessageBr
 
     public async Task HandleAsync(UnlockUser command, CancellationToken cancellationToken = default)
     {
-        var user = await _userRepository.GetAsync(command.UserId)
+        var user = await _userRepository.GetAsync(command.UserId, cancellationToken)
             ?? throw new UserNotFoundException(command.UserId);
 
         if (user.Unlock())
         {
-            await _userRepository.UpdateAsync(user);
-            await _messageBroker.PublishAsync(new UserUnlocked(user.Id));
+            await _userRepository.UpdateAsync(user, cancellationToken);
+            await _messageBroker.PublishAsync(cancellationToken, new UserUnlocked(user.Id));
         }
     }
 }

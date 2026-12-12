@@ -264,10 +264,10 @@ public static class Extensions
     }
 
     private static async Task SetRabbitMqSecretsAsync(
-                                                        string key,
-                                                        IVaultClient client,
-                                                        HashicorpKeyVaultOptions.LeaseOptions options,
-                                                        IDictionary<string, string?> configuration)
+        string key,
+        IVaultClient client,
+        HashicorpKeyVaultOptions.LeaseOptions options,
+        IDictionary<string, string?> configuration)
     {
         const string name = SecretsEngineMountPoints.Defaults.RabbitMQ;
         string mountPoint = string.IsNullOrWhiteSpace(options.MountPoint) ? name : options.MountPoint;
@@ -304,7 +304,7 @@ public static class Extensions
 
     private static void SetTemplates(string key, HashicorpKeyVaultOptions.LeaseOptions lease, IDictionary<string, string?> configuration, IDictionary<string, string> values)
     {
-        if (lease.Templates is null || !lease.Templates.Any())
+        if (lease.Templates?.Any() != true)
         {
             return;
         }

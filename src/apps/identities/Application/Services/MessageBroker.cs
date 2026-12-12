@@ -22,14 +22,14 @@ internal class MessageBroker : IMessageBroker
     private readonly string _spanContextHeader;
 
     public MessageBroker(
-                            IBusPublisher busPublisher,
-                            IMessageOutbox outbox,
-                            ICorrelationContextAccessor contextAccessor,
-                            IHttpContextAccessor httpContextAccessor,
-                            IMessagePropertiesAccessor messagePropertiesAccessor,
-                            ICorrelationIdFactory correlationIdFactory,
-                            RabbitMQOptions options,
-                            ILogger<IMessageBroker> logger)
+        IBusPublisher busPublisher,
+        IMessageOutbox outbox,
+        ICorrelationContextAccessor contextAccessor,
+        IHttpContextAccessor httpContextAccessor,
+        IMessagePropertiesAccessor messagePropertiesAccessor,
+        ICorrelationIdFactory correlationIdFactory,
+        RabbitMQOptions options,
+        ILogger<IMessageBroker> logger)
     {
         ArgumentNullException.ThrowIfNull(options);
 
@@ -45,9 +45,10 @@ internal class MessageBroker : IMessageBroker
             : options.SpanContextHeader;
     }
 
-    public Task PublishAsync(params IEvent[] events) => PublishAsync(events?.AsEnumerable());
+    public Task PublishAsync(CancellationToken cancellationToken, params IEvent[] events)
+        => PublishAsync(events?.AsEnumerable(), cancellationToken);
 
-    private async Task PublishAsync(IEnumerable<IEvent>? events)
+    private async Task PublishAsync(IEnumerable<IEvent>? events, CancellationToken cancellationToken = default)
     {
         if (events is null)
         {
@@ -73,11 +74,11 @@ internal class MessageBroker : IMessageBroker
             _logger.LogTrace($"Publishing integration event: {@event.GetType().Name.Underscore()} [ID: '{messageId}'].");
             if (_outbox.Enabled)
             {
-                await _outbox.SendAsync(@event, originatedMessageId, messageId, correlationId, spanContext, correlationContext, headers);
+                await _outbox.SendAsync(@event, originatedMessageId, messageId, correlationId, spanContext, correlationContext, headers, cancellationToken);
                 continue;
             }
 
-            await _busPublisher.PublishAsync(@event, messageId, correlationId, spanContext, correlationContext, headers);
+            await _busPublisher.PublishAsync(@event, messageId, correlationId, spanContext, correlationContext, headers, cancellationToken);
         }
     }
 }
