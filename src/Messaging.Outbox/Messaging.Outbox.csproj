@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>net10.0;net9.0;net8.0</TargetFrameworks>
         <PackageId>Genocs.Messaging.Outbox</PackageId>
         <RootNamespace>Genocs.Messaging.Outbox</RootNamespace>
         <AssemblyName>Genocs.Messaging.Outbox</AssemblyName>

@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>net10.0;net9.0;net8.0</TargetFrameworks>
         <PackageId>Genocs.Persistence.EFCore.Sqlite</PackageId>
         <RootNamespace>Genocs.Persistence.EFCore.Sqlite</RootNamespace>
         <AssemblyName>Genocs.Persistence.EFCore.Sqlite</AssemblyName>

@@ -1,13 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>Genocs.Persistence.EFCore.UnitTests</RootNamespace>
         <AssemblyName>Genocs.Persistence.EFCore.UnitTests</AssemblyName>
-        <IsPackable>false</IsPackable>
-        <RunAnalyzersDuringBuild>False</RunAnalyzersDuringBuild>
-        <RunAnalyzersDuringLiveAnalysis>False</RunAnalyzersDuringLiveAnalysis>
-        <EnableNETAnalyzers>False</EnableNETAnalyzers>
     </PropertyGroup>
 
     <ItemGroup>

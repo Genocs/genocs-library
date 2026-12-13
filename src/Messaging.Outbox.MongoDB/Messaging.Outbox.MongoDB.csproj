@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>net10.0;net9.0;net8.0</TargetFrameworks>
         <PackageId>Genocs.Messaging.Outbox.MongoDB</PackageId>
         <RootNamespace>Genocs.Messaging.Outbox.MongoDB</RootNamespace>
         <AssemblyName>Genocs.Messaging.Outbox.MongoDB</AssemblyName>

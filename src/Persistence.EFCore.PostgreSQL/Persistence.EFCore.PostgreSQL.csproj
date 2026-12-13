@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>net10.0;net9.0;net8.0</TargetFrameworks>
         <PackageId>Genocs.Persistence.EFCore.PostgreSQL</PackageId>
         <RootNamespace>Genocs.Persistence.EFCore.PostgreSQL</RootNamespace>
         <AssemblyName>Genocs.Persistence.EFCore.PostgreSQL</AssemblyName>

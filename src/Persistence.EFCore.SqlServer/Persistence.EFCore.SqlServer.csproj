@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>net10.0;net9.0;net8.0</TargetFrameworks>
         <PackageId>Genocs.Persistence.EFCore.SqlServer</PackageId>
         <RootNamespace>Genocs.Persistence.EFCore.SqlServer</RootNamespace>
         <AssemblyName>Genocs.Persistence.EFCore.SqlServer</AssemblyName>

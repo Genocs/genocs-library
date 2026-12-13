@@ -1,12 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>Genocs.WebApi.UnitTests</RootNamespace>
         <AssemblyName>Genocs.WebApi.UnitTests</AssemblyName>
-        <RunAnalyzersDuringBuild>False</RunAnalyzersDuringBuild>
-        <RunAnalyzersDuringLiveAnalysis>False</RunAnalyzersDuringLiveAnalysis>
-        <EnableNETAnalyzers>False</EnableNETAnalyzers>
     </PropertyGroup>
 
     <ItemGroup>

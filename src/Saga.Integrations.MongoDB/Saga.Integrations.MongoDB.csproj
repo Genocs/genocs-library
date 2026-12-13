@@ -1,10 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>net10.0;net9.0;net8.0</TargetFrameworks>
         <PackageId>Genocs.Saga.Integrations.MongoDB</PackageId>
         <AssemblyName>Genocs.Saga.Integrations.MongoDB</AssemblyName>
-        <PackageId>Genocs.Saga.Integrations.MongoDB</PackageId>
+        <RootNamespace>Genocs.Saga.Integrations.MongoDB</RootNamespace>
         <Title>Genocs MongoDB saga integration</Title>
         <Description>MongoDB storage integration for Genocs saga state management.</Description>
         <Summary>MongoDB storage integration for Genocs saga state management.</Summary>

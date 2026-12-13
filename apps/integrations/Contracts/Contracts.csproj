@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <RootNamespace>Genocs.Library.Demo.Contracts</RootNamespace>
+        <AssemblyName>Genocs.Library.Demo.Contracts</AssemblyName>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\src\Common\Common.csproj" />
+    </ItemGroup>
+
+</Project>

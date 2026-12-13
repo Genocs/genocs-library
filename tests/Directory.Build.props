@@ -2,6 +2,10 @@
     <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" Condition="'' != $([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
     <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RunAnalyzersDuringBuild>False</RunAnalyzersDuringBuild>
+        <RunAnalyzersDuringLiveAnalysis>False</RunAnalyzersDuringLiveAnalysis>
+        <EnableNETAnalyzers>False</EnableNETAnalyzers>        
         <!-- xunit.v3 test projects are executables. SDK 10 does not emit an apphost
              for net8.0/net9.0 unless those host packs are installed, which breaks
              CopyFilesToOutputDirectory (MSB3030). Tests run via `dotnet test`. -->
@@ -13,9 +17,9 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>        
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />        
-        <PackageReference Include="xunit.v3" Version="4.0.3" />
-        <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />        
+        <PackageReference Include="xunit.v3" Version="4.0.4" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>

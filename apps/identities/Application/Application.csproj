@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <RootNamespace>Genocs.Identities.Application</RootNamespace>
+        <AssemblyName>Genocs.Identities.Application</AssemblyName>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\src\Auth\Auth.csproj" />
+        <ProjectReference Include="..\..\..\src\Http\Http.csproj" />
+        <ProjectReference Include="..\..\..\src\LoadBalancing.Fabio\LoadBalancing.Fabio.csproj" />
+        <ProjectReference Include="..\..\..\src\Logging\Logging.csproj" />
+        <ProjectReference Include="..\..\..\src\Messaging.Outbox.MongoDB\Messaging.Outbox.MongoDB.csproj" />
+        <ProjectReference Include="..\..\..\src\Messaging.RabbitMQ\Messaging.RabbitMQ.csproj" />
+        <ProjectReference Include="..\..\..\src\Persistence.MongoDB\Persistence.MongoDB.csproj" />
+        <ProjectReference Include="..\..\..\src\Persistence.Redis\Persistence.Redis.csproj" />
+        <ProjectReference Include="..\..\..\src\Secrets.HashicorpKeyVault\Secrets.HashicorpKeyVault.csproj" />
+        <ProjectReference Include="..\..\..\src\Telemetry\Telemetry.csproj" />
+        <ProjectReference Include="..\..\..\src\WebApi.CQRS\WebApi.CQRS.csproj" />
+        <ProjectReference Include="..\..\..\src\WebApi.OpenApi\WebApi.OpenApi.csproj" />
+    </ItemGroup>
+
+</Project>

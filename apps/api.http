@@ -1,0 +1,99 @@
+###############################################################################
+# Use this file inside Visual Studio code with 'REST Client' plugin 
+# https://marketplace.visualstudio.com/items?itemName=humao.rest-client
+###############################################################################
+
+#@url = https://localhost:5001
+#@apigateway = http://localhost:5000
+#@identities = https://localhost:5271
+
+# Container version
+@apigateway = https://localhost:5500
+@identities = http://localhost:5001
+
+
+### Sign up as Admin
+POST {{identities}}/sign-up
+Content-Type: application/json
+
+{
+  "Email": "giovanni.nocco@gmail.com",
+  "Name": "Giovanni",
+  "Password": "Pas3word123!",
+  "Role": "Admin",
+  "Permissions": ["read_orders", "create_orders", "read_products", "create_products"]
+}
+
+### Sign in
+POST {{identities}}/sign-in
+Content-Type: application/json
+
+{
+  "Name": "Giovanni",
+  "Password": "<<your_password>>"
+}
+
+### Get list of users
+GET {{identities}}/users?page=1
+
+
+### Revoke the access token
+POST {{identities}}/access-tokens/revoke
+
+{
+  "AccessToken" : "<<your_token>>"
+}
+
+
+### Use the refresh token to get a new access token
+POST {{identities}}/refresh-tokens/use
+
+{
+  "RefreshToken" : "<<your_token>>"
+}
+
+### Revoke the refresh token
+POST {{identities}}/refresh-tokens/revoke
+
+{
+  "RefreshToken" : "<<your_token>>"
+}
+
+
+### Lock a user
+PUT {{identities}}/users/<<your_userid>>/lock
+
+{
+  "UserId" : "<<your_userid>>"
+}
+
+
+### Unlock a user
+PUT {{identities}}/users/<<your_userid>>/unlock
+
+{
+  "UserId" : "<<your_userid>>"
+}
+
+
+### Get list of products using the API Gateway
+GET {{apigateway}}/products-service/products/260f0334-c50f-4414-ba86-c6cef34d58e8
+
+
+### Create new product using the API Gateway
+POST {{apigateway}}/products-service/products
+
+{
+  "unitPrice" : 50.12,
+  "sku": "ABC_123"
+}
+
+
+### Create a new order using the API Gateway
+POST {{apigateway}}/orders-service/orders
+Content-Type: application/json
+
+{
+  "CustomerId": "ec5983de-c667-4ad3-8e0e-d42e653572b9",
+  "productId" : "3be72f8e-0219-4ffc-b10d-2b29e8bd54b6"
+}

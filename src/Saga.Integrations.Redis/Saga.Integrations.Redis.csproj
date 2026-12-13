@@ -1,10 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>net10.0;net9.0;net8.0</TargetFrameworks>
         <PackageId>Genocs.Saga.Integrations.Redis</PackageId>
         <AssemblyName>Genocs.Saga.Integrations.Redis</AssemblyName>
-        <PackageId>Genocs.Saga.Integrations.Redis</PackageId>
+        <RootNamespace>Genocs.Saga.Integrations.Redis</RootNamespace>
         <Title>Genocs Redis saga integration</Title>
         <Description>Redis storage integration for Genocs saga state management.</Description>
         <Summary>Redis storage integration for Genocs saga state management.</Summary>

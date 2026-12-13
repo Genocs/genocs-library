@@ -1,0 +1,11 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <RootNamespace>Genocs.Library.Demo.Infrastructure</RootNamespace>
+        <AssemblyName>Genocs.Library.Demo.Infrastructure</AssemblyName>
+    </PropertyGroup>
+
+    <ItemGroup>
+    </ItemGroup>
+
+</Project>
