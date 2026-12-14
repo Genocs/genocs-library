@@ -1,4 +1,6 @@
-﻿namespace Genocs.Core.Exceptions;
+﻿using System.Runtime.Serialization;
+
+namespace Genocs.Core.Exceptions;
 
 /// <summary>
 /// Base exception type for those are thrown by Genocs system for Genocs specific exceptions.
@@ -29,6 +31,17 @@ public class GenocsException : Exception
     /// <param name="innerException">Inner exception.</param>
     public GenocsException(string message, Exception? innerException)
         : base(message, innerException)
+    {
+    }
+
+    /// <summary>
+    /// Recreates a <see cref="GenocsException"/> from serialized data.
+    /// </summary>
+    /// <param name="info">Serialized exception data.</param>
+    /// <param name="context">Source and destination of the serialization stream.</param>
+    [Obsolete("This API supports obsolete formatter-based serialization.", DiagnosticId = "SYSLIB0051")]
+    protected GenocsException(SerializationInfo info, StreamingContext context)
+        : base(info, context)
     {
     }
 

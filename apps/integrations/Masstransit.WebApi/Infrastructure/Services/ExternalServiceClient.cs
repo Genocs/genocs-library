@@ -64,7 +64,7 @@ public class ExternalServiceClient : IExternalServiceClient
         string serializedRequest = JsonConvert.SerializeObject(request);
         SetHeaders(serializedRequest);
         using var content = new StringContent(serializedRequest, System.Text.Encoding.UTF8, "application/json");
-        return await _client.PostAsync<IssuingResponse>($"{_url}/redemptions/gift-cards/{_externalServiceOptions.Caller}/direct-issue", content);
+        return await _client.PostAsync<IssuingResponse>($"{_url}/redemptions/gift-cards/{_externalServiceOptions.Caller}/direct-issue", content, cancellationToken: cancellationToken);
     }
 
     /// <summary>
@@ -76,6 +76,6 @@ public class ExternalServiceClient : IExternalServiceClient
     public async Task<string?> RedeemAsync(RedemptionRequest request, CancellationToken cancellationToken = default)
     {
         // SetHeaders(callerId);
-        return await _client.PostAsync<string>($"{_url}/redemptions/gift-cards/custom/redeem", request);
+        return await _client.PostAsync<string>($"{_url}/redemptions/gift-cards/custom/redeem", request, cancellationToken: cancellationToken);
     }
 }

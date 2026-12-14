@@ -6,11 +6,11 @@ namespace Genocs.Core.UnitTests;
 public class EncryptUnitTests
 {
     [Fact]
-    public void MD5EncryptTest()
+    public void SHA256EncryptTest()
     {
 
-        string str = "Hello World!".ToMd5();
+        string str = "Hello World!".ToSHA256();
 
-        Assert.Equal("ED076287532E86365E841E92BFC50D8C", str);
+        Assert.Equal("7F83B1657FF1FC53B92DC18148A1D65DFC2D4B1FA3D677284ADDD200126D9069", str);
     }
 }

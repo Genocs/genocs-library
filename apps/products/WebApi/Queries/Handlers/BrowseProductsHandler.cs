@@ -19,7 +19,7 @@ public class BrowseProductsHandler : IQueryHandler<BrowseProducts, PagedResult<P
     {
         var result = await _database.GetCollection<Product>("products")
                                         .AsQueryable()
-                                        .PaginateAsync(query);
+                                        .PaginateAsync(query, cancellationToken);
 
         var pagedResult = PagedResult<ProductDto>.From(result, result.Items.Select(x => Map(x)));
 

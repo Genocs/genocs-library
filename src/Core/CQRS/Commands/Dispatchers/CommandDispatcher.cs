@@ -21,7 +21,7 @@ internal sealed class CommandDispatcher : ICommandDispatcher
         await handler.HandleAsync(command, cancellationToken);
     }
 
-    public async Task<TResult> SendAsync<TCommand, TResult>(TCommand command, CancellationToken cancellationToken)
+    public async Task<TResult> SendAsync<TCommand, TResult>(TCommand command, CancellationToken cancellationToken = default)
         where TCommand : class, ICommand<TResult>
     {
         await using var scope = _serviceProvider.CreateAsyncScope();

@@ -38,7 +38,7 @@ get_service_info() {
 }
 
 # Read each service from the file and build the Docker image
-while IFS= read -r service_name || [ -n "$service_name" ]; do
+while IFS= read -r service_name || [[ -n "$service_name" ]]; do
     # Skip empty lines and comments
     if [[ -z "$service_name" || "$service_name" =~ ^[[:space:]]*# ]]; then
         continue

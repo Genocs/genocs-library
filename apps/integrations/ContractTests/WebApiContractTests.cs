@@ -1,3 +1,4 @@
+using System.Data;
 using System.Net;
 using System.Text.Json;
 using Genocs.Library.Demo.Domain.EFCore.BookStore.Contracts;
@@ -12,6 +13,8 @@ namespace Genocs.Library.Demo.ContractTests;
 public class WebApiContractTests
 {
     private readonly IPactBuilderV4 _pactBuilder;
+
+    private const string Accept = "Accept";
 
     public WebApiContractTests()
     {
@@ -33,7 +36,7 @@ public class WebApiContractTests
             .UponReceiving("A GET request to retrieve all authors")
                 .Given("Authors exist in the bookstore")
                 .WithRequest(HttpMethod.Get, "/api/bookstore/authors")
-                .WithHeader("Accept", "application/json")
+                .WithHeader(Accept, "application/json")
             .WillRespond()
                 .WithStatus(HttpStatusCode.OK)
                 .WithHeader("Content-Type", "application/json; charset=utf-8")
@@ -68,7 +71,7 @@ public class WebApiContractTests
             .UponReceiving("A GET request to retrieve an author by id")
                 .Given("An author with the given id exists")
                 .WithRequest(HttpMethod.Get, $"/api/bookstore/authors/{authorId}")
-                .WithHeader("Accept", "application/json")
+                .WithHeader(Accept, "application/json")
             .WillRespond()
                 .WithStatus(HttpStatusCode.OK)
                 .WithHeader("Content-Type", "application/json; charset=utf-8")
@@ -101,7 +104,7 @@ public class WebApiContractTests
             .UponReceiving("A GET request to retrieve a non-existent author")
                 .Given("No author with the given id exists")
                 .WithRequest(HttpMethod.Get, $"/api/bookstore/authors/{authorId}")
-                .WithHeader("Accept", "application/json")
+                .WithHeader(Accept, "application/json")
             .WillRespond()
                 .WithStatus(HttpStatusCode.NotFound);
 
@@ -125,7 +128,7 @@ public class WebApiContractTests
             .UponReceiving("A POST request to create an author")
                 .Given("The request is valid")
                 .WithRequest(HttpMethod.Post, "/api/bookstore/authors")
-                .WithHeader("Accept", "application/json")
+                .WithHeader(Accept, "application/json")
                 .WithHeader("Content-Type", "application/json")
                 .WithJsonBody(new
                 {
@@ -164,7 +167,7 @@ public class WebApiContractTests
             .UponReceiving("A GET request to retrieve all books")
                 .Given("Books exist in the bookstore")
                 .WithRequest(HttpMethod.Get, "/api/bookstore/books")
-                .WithHeader("Accept", "application/json")
+                .WithHeader(Accept, "application/json")
             .WillRespond()
                 .WithStatus(HttpStatusCode.OK)
                 .WithHeader("Content-Type", "application/json; charset=utf-8")
@@ -215,7 +218,7 @@ public class WebApiContractTests
             .UponReceiving("A GET request to retrieve a book by id")
                 .Given("A book with the given id exists")
                 .WithRequest(HttpMethod.Get, $"/api/bookstore/books/{bookId}")
-                .WithHeader("Accept", "application/json")
+                .WithHeader(Accept, "application/json")
             .WillRespond()
                 .WithStatus(HttpStatusCode.OK)
                 .WithHeader("Content-Type", "application/json; charset=utf-8")
@@ -273,7 +276,7 @@ public class WebApiContractTests
             .UponReceiving("A POST request to create a book")
                 .Given("An author exists and the request is valid")
                 .WithRequest(HttpMethod.Post, "/api/bookstore/books")
-                .WithHeader("Accept", "application/json")
+                .WithHeader(Accept, "application/json")
                 .WithHeader("Content-Type", "application/json")
                 .WithJsonBody(requestBody)
             .WillRespond()
@@ -331,7 +334,7 @@ public class WebApiContractTests
             .UponReceiving("A PUT request to update a book")
                 .Given("A book with the given id exists")
                 .WithRequest(HttpMethod.Put, $"/api/bookstore/books/{bookId}")
-                .WithHeader("Accept", "application/json")
+                .WithHeader(Accept, "application/json")
                 .WithHeader("Content-Type", "application/json")
                 .WithJsonBody(requestBody)
             .WillRespond()

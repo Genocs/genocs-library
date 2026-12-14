@@ -12,5 +12,5 @@ public interface IMongoSessionFactory
     /// Create a new session.
     /// </summary>
     /// <returns>The async ClientSessionHandle.</returns>
-    Task<IClientSessionHandle> CreateAsync();
+    Task<IClientSessionHandle> CreateAsync(CancellationToken cancellationToken = default);
 }

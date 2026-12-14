@@ -18,7 +18,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [ -z "$tag_name" ]; then
+if [[ -z "$tag_name" ]]; then
   echo "Error: -tag parameter is required and must not be empty."
   echo "Usage: $0 -tag <tag_name>"
   exit 1

@@ -7,6 +7,8 @@ namespace Genocs.Http.UnitTests;
 
 public sealed class RetryBehaviorTests
 {
+
+    private CancellationTokenSource _cts = new();
     private sealed class StubCorrelationContextFactory : ICorrelationContextFactory
     {
         public string? Create() => string.Empty;
@@ -135,7 +137,7 @@ public sealed class RetryBehaviorTests
     }
 
     [Fact]
-    public async Task PostAsync_does_not_retry_transport_failures_by_default()
+    public async Task PostAsync_does_not_retry_transport_failures_by_default(CancellationToken cancellationToken = default)
     {
         using var handler = new SequenceHandler([
             new HttpRequestException("Temporary network error"),
@@ -144,13 +146,13 @@ public sealed class RetryBehaviorTests
 
         var sut = CreateClient(handler, retries: 3, retryUnsafeHttpMethods: false);
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => sut.PostAsync("https://example.test/retry-post"));
+        await Assert.ThrowsAsync<HttpRequestException>(() => sut.PostAsync("https://example.test/retry-post", cancellationToken: cancellationToken));
 
         Assert.Equal(1, handler.Attempts);
     }
 
     [Fact]
-    public async Task PostAsync_retries_transport_failures_when_enabled()
+    public async Task PostAsync_retries_transport_failures_when_enabled(CancellationToken cancellationToken = default)
     {
         using var handler = new SequenceHandler([
             new HttpRequestException("Temporary network error"),
@@ -159,7 +161,7 @@ public sealed class RetryBehaviorTests
 
         var sut = CreateClient(handler, retries: 1, retryUnsafeHttpMethods: true);
 
-        var response = await sut.PostAsync("https://example.test/retry-post");
+        var response = await sut.PostAsync("https://example.test/retry-post", cancellationToken: cancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(2, handler.Attempts);
@@ -282,7 +284,7 @@ public sealed class RetryBehaviorTests
         using var handler = new CancellationAwareHandler();
         var sut = CreateClient(handler, retries: 3, retryUnsafeHttpMethods: true);
         using var cts = new CancellationTokenSource();
-        cts.Cancel();
+        cts.CancelAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sut.GetAsync("https://example.test/cancelled", cts.Token));
 
@@ -329,7 +331,7 @@ public sealed class RetryBehaviorTests
         var sut = CreateClient(handler, retries: 0);
         using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test/dispose-success");
 
-        _ = await sut.SendAsync<Dictionary<string, string>>(request);
+        _ = await sut.SendAsync<Dictionary<string, string>>(request, cancellationToken: cancellationToken);
 
         Assert.True(trackingContent.IsDisposed);
         Assert.Equal(1, handler.Attempts);

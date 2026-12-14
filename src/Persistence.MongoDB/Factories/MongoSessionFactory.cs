@@ -14,7 +14,8 @@ internal sealed class MongoSessionFactory(IMongoClient client) : IMongoSessionFa
     /// <summary>
     /// Create a new session.
     /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The mongoDb client session instance.</returns>
-    public Task<IClientSessionHandle> CreateAsync()
-        => _client.StartSessionAsync();
+    public Task<IClientSessionHandle> CreateAsync(CancellationToken cancellationToken)
+        => _client.StartSessionAsync(cancellationToken: cancellationToken);
 }

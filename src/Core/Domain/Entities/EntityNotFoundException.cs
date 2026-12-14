@@ -1,4 +1,5 @@
 ﻿using Genocs.Core.Exceptions;
+using System.Runtime.Serialization;
 
 namespace Genocs.Core.Domain.Entities;
 
@@ -34,12 +35,24 @@ public class EntityNotFoundException : GenocsException
     /// Creates a new <see cref="EntityNotFoundException"/> object.
     /// </summary>
     public EntityNotFoundException(Type entityType, object id, Exception? innerException)
-        : base($"There is no such an entity. Entity type: {entityType.FullName}, id: {id}", innerException)
+        : base(CreateMessage(entityType, id), innerException)
     {
-        ArgumentNullException.ThrowIfNull(entityType);
-
         EntityType = entityType;
         Id = id ?? UnknownEntityId;
+    }
+
+    /// <summary>
+    /// Recreates an <see cref="EntityNotFoundException"/> from serialized data.
+    /// </summary>
+    /// <param name="info">Serialized exception data.</param>
+    /// <param name="context">Source and destination of the serialization stream.</param>
+    [Obsolete("This API supports obsolete formatter-based serialization.", DiagnosticId = "SYSLIB0051")]
+    protected EntityNotFoundException(SerializationInfo info, StreamingContext context)
+        : base(info, context)
+    {
+        EntityType = (Type?)info.GetValue(nameof(EntityType), typeof(Type))
+            ?? throw new SerializationException("The serialized entity type cannot be null.");
+        Id = info.GetValue(nameof(Id), typeof(object)) ?? UnknownEntityId;
     }
 
     /// <summary>
@@ -64,5 +77,23 @@ public class EntityNotFoundException : GenocsException
         EntityType = UnknownEntityType;
         Id = UnknownEntityId;
 
+    }
+
+    /// <inheritdoc />
+    [Obsolete("This API supports obsolete formatter-based serialization.", DiagnosticId = "SYSLIB0051")]
+    public override void GetObjectData(SerializationInfo info, StreamingContext context)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+
+        base.GetObjectData(info, context);
+        info.AddValue(nameof(EntityType), EntityType, typeof(Type));
+        info.AddValue(nameof(Id), Id, typeof(object));
+    }
+
+    private static string CreateMessage(Type entityType, object? id)
+    {
+        ArgumentNullException.ThrowIfNull(entityType);
+
+        return $"There is no such an entity. Entity type: {entityType.FullName}, id: {id}";
     }
 }

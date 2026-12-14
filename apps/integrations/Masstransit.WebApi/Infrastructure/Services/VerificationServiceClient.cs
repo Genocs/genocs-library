@@ -53,6 +53,6 @@ public class VerificationServiceClient : IVerificationServiceClient
         SetHeaders();
         string serializedRequest = JsonConvert.SerializeObject(request);
         using var content = new StringContent(serializedRequest, System.Text.Encoding.UTF8, "application/json");
-        return await _client.PostAsync<VerificationApiResponse>($"{_url}/clients", request);
+        return await _client.PostAsync<VerificationApiResponse>($"{_url}/clients", request, cancellationToken: cancellationToken);
     }
 }

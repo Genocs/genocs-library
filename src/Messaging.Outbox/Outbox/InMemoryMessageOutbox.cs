@@ -88,12 +88,12 @@ internal sealed class InMemoryMessageOutbox(OutboxOptions options, ILogger<InMem
         return Task.CompletedTask;
     }
 
-    Task<IReadOnlyList<OutboxMessage>> IMessageOutboxAccessor.GetUnsentAsync()
+    Task<IReadOnlyList<OutboxMessage>> IMessageOutboxAccessor.GetUnsentAsync(CancellationToken cancellationToken)
         => Task.FromResult<IReadOnlyList<OutboxMessage>>(_outboxMessages.Values
             .Where(m => m.ProcessedAt is null)
             .ToList());
 
-    Task IMessageOutboxAccessor.ProcessAsync(IEnumerable<OutboxMessage> outboxMessages)
+    Task IMessageOutboxAccessor.ProcessAsync(IEnumerable<OutboxMessage> outboxMessages, CancellationToken cancellationToken)
     {
         foreach (var message in outboxMessages)
         {
@@ -105,7 +105,7 @@ internal sealed class InMemoryMessageOutbox(OutboxOptions options, ILogger<InMem
         return Task.CompletedTask;
     }
 
-    Task IMessageOutboxAccessor.ProcessAsync(OutboxMessage message)
+    Task IMessageOutboxAccessor.ProcessAsync(OutboxMessage message, CancellationToken cancellationToken)
     {
         message.SetProcessed();
         RemoveExpiredMessages();

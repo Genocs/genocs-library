@@ -16,7 +16,7 @@ public class BrowseUsersHandler(IMongoDatabase database) : IQueryHandler<BrowseU
         var result = await _database.GetCollection<UserDocument>("users")
             .AsQueryable()
             .OrderByDescending(x => x.CreatedAt)
-            .PaginateAsync(query);
+            .PaginateAsync(query, cancellationToken);
 
         var pagedResult = PagedResult<UserDto>.From(result, result.Items.Select(x => Map(x)));
 

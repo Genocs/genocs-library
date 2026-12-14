@@ -40,7 +40,7 @@ internal class MongoBaseRepository<TEntity, TKey>(IMongoDatabase database, strin
 
     public Task<PagedResult<TEntity>> BrowseAsync<TQuery>(Expression<Func<TEntity, bool>> predicate, TQuery query, CancellationToken cancellationToken = default)
         where TQuery : IPagedQuery
-        => Collection.AsQueryable().Where(predicate).PaginateAsync(query);
+        => Collection.AsQueryable().Where(predicate).PaginateAsync(query, cancellationToken);
 
     /// <summary>
     /// It adds an entity to the Mongo Collection.

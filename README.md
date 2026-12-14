@@ -94,7 +94,6 @@ The documentation is available at [Genocs Blog](https://genocs-blog.netlify.app/
 - [Demo Application](#demo-application)
 - [Development Tools](#development-tools)
 - [Cloud Deployment](#cloud-deployment)
-- [License](#license)
 - [Changelog](#changelog)
 - [Community](#community)
 - [Support](#support-1)

@@ -62,7 +62,7 @@ internal sealed class Signer : ISigner
 
         return rsa is null
             ? throw new InvalidOperationException("RSA private key couldn't be loaded.")
-            : rsa.SignData(data, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+            : rsa.SignData(data, HashAlgorithmName.SHA256, RSASignaturePadding.Pss);
     }
 
     public bool Verify(byte[] data, X509Certificate2 certificate, byte[] signature, bool throwException = false)
@@ -87,7 +87,7 @@ internal sealed class Signer : ISigner
             using var rsa = certificate.GetRSAPublicKey();
             return rsa is null
                 ? throw new InvalidOperationException("RSA public key couldn't be loaded.")
-                : rsa.VerifyData(data, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+                : rsa.VerifyData(data, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pss);
         }
         catch when (!throwException)
         {

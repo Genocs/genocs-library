@@ -59,7 +59,7 @@ internal sealed class MongoMessageOutbox : IMessageOutbox, IMessageOutboxAccesso
         }
 
         _logger.LogTrace($"Received a message with id: '{messageId}' to be processed.");
-        if (await _inboxRepository.ExistsAsync(m => m.Id == messageId))
+        if (await _inboxRepository.ExistsAsync(m => m.Id == messageId, cancellationToken: cancellationToken))
         {
             _logger.LogTrace($"Message with id: '{messageId}' was already processed.");
             return;
@@ -68,7 +68,7 @@ internal sealed class MongoMessageOutbox : IMessageOutbox, IMessageOutboxAccesso
         IClientSessionHandle? session = null;
         if (_transactionsEnabled)
         {
-            session = await _sessionFactory.CreateAsync();
+            session = await _sessionFactory.CreateAsync(cancellationToken: cancellationToken);
             session.StartTransaction();
         }
 
@@ -76,15 +76,17 @@ internal sealed class MongoMessageOutbox : IMessageOutbox, IMessageOutboxAccesso
         {
             _logger.LogTrace($"Processing a message with id: '{messageId}'...");
             await handler();
-            await _inboxRepository.AddAsync(new InboxMessage
-            {
-                Id = messageId,
-                ProcessedAt = DateTime.UtcNow
-            });
+            await _inboxRepository.AddAsync(
+                new InboxMessage
+                {
+                    Id = messageId,
+                    ProcessedAt = DateTime.UtcNow
+                },
+                cancellationToken: cancellationToken);
 
             if (session is not null)
             {
-                await session.CommitTransactionAsync();
+                await session.CommitTransactionAsync(cancellationToken: cancellationToken);
             }
 
             _logger.LogTrace($"Processed a message with id: '{messageId}'.");
@@ -94,7 +96,7 @@ internal sealed class MongoMessageOutbox : IMessageOutbox, IMessageOutboxAccesso
             _logger.LogError(ex, $"There was an error when processing a message with id: '{messageId}'.");
             if (session is not null)
             {
-                await session.AbortTransactionAsync();
+                await session.AbortTransactionAsync(cancellationToken: cancellationToken);
             }
 
             throw;
@@ -143,9 +145,9 @@ internal sealed class MongoMessageOutbox : IMessageOutbox, IMessageOutboxAccesso
         await _outboxRepository.AddAsync(outboxMessage, cancellationToken);
     }
 
-    async Task<IReadOnlyList<OutboxMessage>> IMessageOutboxAccessor.GetUnsentAsync()
+    async Task<IReadOnlyList<OutboxMessage>> IMessageOutboxAccessor.GetUnsentAsync(CancellationToken cancellationToken)
     {
-        var outboxMessages = await _outboxRepository.FindAsync(om => om.ProcessedAt == null);
+        var outboxMessages = await _outboxRepository.FindAsync(om => om.ProcessedAt == null, cancellationToken: cancellationToken);
         return outboxMessages.Select(om =>
         {
             if (om.MessageContextType is not null)
@@ -171,13 +173,15 @@ internal sealed class MongoMessageOutbox : IMessageOutbox, IMessageOutboxAccesso
         }).ToList();
     }
 
-    Task IMessageOutboxAccessor.ProcessAsync(OutboxMessage message)
+    Task IMessageOutboxAccessor.ProcessAsync(OutboxMessage message, CancellationToken cancellationToken)
         => _outboxRepository.Collection.UpdateOneAsync(
             Builders<OutboxMessage>.Filter.Eq(m => m.Id, message.Id),
-            Builders<OutboxMessage>.Update.Set(m => m.ProcessedAt, DateTime.UtcNow));
+            Builders<OutboxMessage>.Update.Set(m => m.ProcessedAt, DateTime.UtcNow),
+            cancellationToken: cancellationToken);
 
-    Task IMessageOutboxAccessor.ProcessAsync(IEnumerable<OutboxMessage> outboxMessages)
+    Task IMessageOutboxAccessor.ProcessAsync(IEnumerable<OutboxMessage> outboxMessages, CancellationToken cancellationToken)
         => _outboxRepository.Collection.UpdateManyAsync(
             Builders<OutboxMessage>.Filter.In(m => m.Id, outboxMessages.Select(m => m.Id)),
-            Builders<OutboxMessage>.Update.Set(m => m.ProcessedAt, DateTime.UtcNow));
+            Builders<OutboxMessage>.Update.Set(m => m.ProcessedAt, DateTime.UtcNow),
+            cancellationToken: cancellationToken);
 }

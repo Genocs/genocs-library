@@ -30,7 +30,7 @@ on_error() {
 
 # Define the cleanup function
 cleanup() {
-  if [ "${FAILED}" = true ]; then
+  if [[ "${FAILED}" = true ]]; then
     err "Script completed WITH errors."
     exit 1
   else
@@ -153,7 +153,7 @@ create_repositories() {
 
   # Note: This requires a Personal Access Token (PAT) with appropriate permissions
   # The user should set AZURE_DEVOPS_PAT environment variable
-  if [ -z "${AZURE_DEVOPS_PAT:-}" ]; then
+  if [[ -z "${AZURE_DEVOPS_PAT:-}" ]]; then
     err "AZURE_DEVOPS_PAT environment variable not set. Cannot create Azure DevOps repositories."
     err "Please set AZURE_DEVOPS_PAT with a Personal Access Token that has repository creation permissions."
     exit 1

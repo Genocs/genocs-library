@@ -80,7 +80,7 @@ public class CorrelationContextLoggingMiddleware : IMiddleware
         }
     }
 
-    private async Task<string?> ReadRequestBodyAsync(HttpRequest request)
+    private async Task<string?> ReadRequestBodyAsync(HttpRequest request, CancellationToken cancellationToken = default)
     {
         if (!request.Body.CanRead || !IsCaptureCandidate(request.ContentType))
         {
@@ -90,12 +90,12 @@ public class CorrelationContextLoggingMiddleware : IMiddleware
         request.EnableBuffering();
         request.Body.Position = 0;
         using var reader = new StreamReader(request.Body, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, leaveOpen: true);
-        string payload = await reader.ReadToEndAsync();
+        string payload = await reader.ReadToEndAsync(cancellationToken: cancellationToken);
         request.Body.Position = 0;
         return Truncate(payload);
     }
 
-    private async Task<string?> ReadResponseBodyAsync(HttpResponse response, MemoryStream buffer)
+    private async Task<string?> ReadResponseBodyAsync(HttpResponse response, MemoryStream buffer, CancellationToken cancellationToken = default)
     {
         if (!IsCaptureCandidate(response.ContentType))
         {
@@ -104,7 +104,7 @@ public class CorrelationContextLoggingMiddleware : IMiddleware
 
         buffer.Position = 0;
         using var reader = new StreamReader(buffer, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, leaveOpen: true);
-        string payload = await reader.ReadToEndAsync();
+        string payload = await reader.ReadToEndAsync(cancellationToken: cancellationToken);
         return Truncate(payload);
     }
 

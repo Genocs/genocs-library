@@ -381,10 +381,10 @@ public static partial class StringExtensions
         return Enum.Parse<T>(str, ignoreCase);
     }
 
-    public static string ToMd5(this string str)
+    public static string ToSHA256(this string str)
     {
         byte[] inputBytes = Encoding.UTF8.GetBytes(str);
-        byte[] hashBytes = MD5.HashData(inputBytes);
+        byte[] hashBytes = SHA256.HashData(inputBytes);
 
         var sb = new StringBuilder();
         foreach (byte hashByte in hashBytes)

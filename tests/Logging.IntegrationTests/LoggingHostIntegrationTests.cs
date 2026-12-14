@@ -20,6 +20,7 @@ public sealed class LoggingIntegrationCollection;
 [Collection(nameof(LoggingIntegrationCollection))]
 public sealed class LoggingHostIntegrationTests
 {
+    private CancellationTokenSource _cts = new();
     [Fact]
     public async Task MapLogLevelHandler_WithMissingLevel_ReturnsBadRequestJson()
     {
@@ -30,7 +31,7 @@ public sealed class LoggingHostIntegrationTests
 
         using HttpClient client = app.GetTestClient();
 
-        HttpResponseMessage response = await client.PostAsync("/logging/level", content: null);
+        HttpResponseMessage response = await client.PostAsync("/logging/level", content: null, cancellationToken: _cts.Token);
         string body = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -48,8 +49,9 @@ public sealed class LoggingHostIntegrationTests
 
         using HttpClient client = app.GetTestClient();
 
-        HttpResponseMessage response = await client.PostAsync("/logging/level?level=Debug", content: null);
-        string body = await response.Content.ReadAsStringAsync();
+
+        HttpResponseMessage response = await client.PostAsync("/logging/level?level=Debug", content: null, cancellationToken: _cts.Token);
+        string body = await response.Content.ReadAsStringAsync(cancellationToken: _cts.Token);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
