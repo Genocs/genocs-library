@@ -1,9 +1,10 @@
+using System.Net;
+using Genocs.Core.Extensions;
 using Genocs.WebApi;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
-using System.Net;
 using Xunit;
 
 namespace Genocs.WebApi.UnitTests.Extensions;
@@ -19,8 +20,9 @@ public class ForwardedHeadersExtensionsTests
         var request = new HttpRequestMessage(HttpMethod.Get, "/");
         request.Headers.Add("X-Forwarded-Proto", "https");
 
+        using var cts = new CancellationTokenSource();
         using HttpResponseMessage response = await client.SendAsync(request);
-        string body = await response.Content.ReadAsStringAsync();
+        string body = await response.Content.ReadAsStringAsync(cancellationToken: cts.Token);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("http", body);
@@ -35,8 +37,9 @@ public class ForwardedHeadersExtensionsTests
         var request = new HttpRequestMessage(HttpMethod.Get, "/");
         request.Headers.Add("X-Forwarded-Proto", "https");
 
-        using HttpResponseMessage response = await client.SendAsync(request);
-        string body = await response.Content.ReadAsStringAsync();
+        using var cts = new CancellationTokenSource();
+        using HttpResponseMessage response = await client.SendAsync(request, cancellationToken: cts.Token);
+        string body = await response.Content.ReadAsStringAsync(cancellationToken: cts.Token);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("https", body);

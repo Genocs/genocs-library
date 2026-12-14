@@ -1,8 +1,8 @@
-using Genocs.WebApi.CQRS.Middlewares;
-using Microsoft.AspNetCore.Http;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using Genocs.WebApi.CQRS.Middlewares;
+using Microsoft.AspNetCore.Http;
 using Xunit;
 
 namespace Genocs.WebApi.CQRS.UnitTests.Middlewares;
@@ -62,7 +62,7 @@ public class PublicContractsMiddlewareTests
 
         context.Response.Body.Seek(0, SeekOrigin.Begin);
         using var reader = new StreamReader(context.Response.Body);
-        string payload = await reader.ReadToEndAsync();
+        string payload = await reader.ReadToEndAsync(cancellationToken: context.RequestAborted);
 
         Assert.Equal("application/json", context.Response.ContentType);
         Assert.Contains("commands", payload, StringComparison.OrdinalIgnoreCase);
@@ -139,7 +139,7 @@ public class PublicContractsMiddlewareTests
 
         context.Response.Body.Seek(0, SeekOrigin.Begin);
         using var reader = new StreamReader(context.Response.Body);
-        string payload = await reader.ReadToEndAsync();
+        string payload = await reader.ReadToEndAsync(cancellationToken: context.RequestAborted);
 
         Assert.Contains(nameof(ContractGroupACommand), payload, StringComparison.Ordinal);
         Assert.Contains(nameof(ContractGroupAEvent), payload, StringComparison.Ordinal);

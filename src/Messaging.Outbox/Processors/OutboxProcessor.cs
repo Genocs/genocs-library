@@ -105,7 +105,7 @@ internal sealed class OutboxProcessor : BackgroundService
 
         using var scope = _scopeFactory.CreateScope();
         var outbox = scope.ServiceProvider.GetRequiredService<IMessageOutboxAccessor>();
-        var messages = await outbox.GetUnsentAsync();
+        var messages = await outbox.GetUnsentAsync(cancellationToken: cancellationToken);
 
         _logger.LogTrace("Found {Count} unsent messages in outbox [job ID: '{JobId}'].", messages.Count, jobId);
 
@@ -127,7 +127,7 @@ internal sealed class OutboxProcessor : BackgroundService
 
                 if (_type == OutboxType.Sequential)
                 {
-                    await outbox.ProcessAsync(message);
+                    await outbox.ProcessAsync(message, cancellationToken: cancellationToken);
                 }
 
                 continue;
@@ -152,13 +152,13 @@ internal sealed class OutboxProcessor : BackgroundService
 
             if (_type == OutboxType.Sequential)
             {
-                await outbox.ProcessAsync(message);
+                await outbox.ProcessAsync(message, cancellationToken: cancellationToken);
             }
         }
 
         if (_type == OutboxType.Parallel)
         {
-            await outbox.ProcessAsync(messages);
+            await outbox.ProcessAsync(messages, cancellationToken: cancellationToken);
         }
 
         stopwatch.Stop();

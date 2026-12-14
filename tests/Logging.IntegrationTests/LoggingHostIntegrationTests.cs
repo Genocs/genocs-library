@@ -6,6 +6,7 @@ using Genocs.Logging.Configurations;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,7 +21,6 @@ public sealed class LoggingIntegrationCollection;
 [Collection(nameof(LoggingIntegrationCollection))]
 public sealed class LoggingHostIntegrationTests
 {
-    private CancellationTokenSource _cts = new();
     [Fact]
     public async Task MapLogLevelHandler_WithMissingLevel_ReturnsBadRequestJson()
     {
@@ -31,8 +31,10 @@ public sealed class LoggingHostIntegrationTests
 
         using HttpClient client = app.GetTestClient();
 
-        HttpResponseMessage response = await client.PostAsync("/logging/level", content: null, cancellationToken: _cts.Token);
-        string body = await response.Content.ReadAsStringAsync();
+
+        using var cts = new CancellationTokenSource();
+        HttpResponseMessage response = await client.PostAsync("/logging/level", content: null, cancellationToken: cts.Token);
+        string body = await response.Content.ReadAsStringAsync(cancellationToken: cts.Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
@@ -49,9 +51,9 @@ public sealed class LoggingHostIntegrationTests
 
         using HttpClient client = app.GetTestClient();
 
-
-        HttpResponseMessage response = await client.PostAsync("/logging/level?level=Debug", content: null, cancellationToken: _cts.Token);
-        string body = await response.Content.ReadAsStringAsync(cancellationToken: _cts.Token);
+        using var cts = new CancellationTokenSource();
+        HttpResponseMessage response = await client.PostAsync("/logging/level?level=Debug", content: null, cancellationToken: cts.Token);
+        string body = await response.Content.ReadAsStringAsync(cancellationToken: cts.Token);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
@@ -99,8 +101,9 @@ public sealed class LoggingHostIntegrationTests
             Content = JsonContent.Create(new { message = "integration" })
         };
 
+        using var cts = new CancellationTokenSource();
         HttpResponseMessage response = await client.SendAsync(request);
-        string body = await response.Content.ReadAsStringAsync();
+        string body = await response.Content.ReadAsStringAsync(cancellationToken: cts.Token);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);

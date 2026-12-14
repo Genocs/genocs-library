@@ -39,7 +39,7 @@ public class CorrelationContextLoggingMiddleware : IMiddleware
 
         if (_payloadOptions.Enabled && _payloadOptions.CaptureRequestBody)
         {
-            string? requestBody = await ReadRequestBodyAsync(context.Request);
+            string? requestBody = await ReadRequestBodyAsync(context.Request, context.RequestAborted);
             if (!string.IsNullOrWhiteSpace(requestBody))
             {
                 scopeData["HttpRequestBody"] = requestBody;
@@ -63,7 +63,7 @@ public class CorrelationContextLoggingMiddleware : IMiddleware
             {
                 await next(context);
 
-                string? responseBody = await ReadResponseBodyAsync(context.Response, responseBuffer);
+                string? responseBody = await ReadResponseBodyAsync(context.Response, responseBuffer, cancellationToken: context.RequestAborted);
                 if (!string.IsNullOrWhiteSpace(responseBody))
                 {
                     // Response payload is only available after the request pipeline completes,
@@ -74,7 +74,7 @@ public class CorrelationContextLoggingMiddleware : IMiddleware
             finally
             {
                 responseBuffer.Position = 0;
-                await responseBuffer.CopyToAsync(originalResponseBody);
+                await responseBuffer.CopyToAsync(originalResponseBody, cancellationToken: context.RequestAborted);
                 context.Response.Body = originalResponseBody;
             }
         }

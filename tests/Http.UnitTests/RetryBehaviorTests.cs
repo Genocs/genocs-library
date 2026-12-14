@@ -1,14 +1,11 @@
 using System.Net;
 using System.Text.Json;
-using Genocs.Http.Configurations;
-using Xunit;
 
 namespace Genocs.Http.UnitTests;
 
 public sealed class RetryBehaviorTests
 {
 
-    private CancellationTokenSource _cts = new();
     private sealed class StubCorrelationContextFactory : ICorrelationContextFactory
     {
         public string? Create() => string.Empty;

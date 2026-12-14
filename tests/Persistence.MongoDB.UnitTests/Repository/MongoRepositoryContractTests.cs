@@ -55,8 +55,8 @@ public class MongoRepositoryContractTests
     {
         // Arrange
         var entity = new TestEntity { Id = Guid.NewGuid(), Name = "insert-async" };
-        var cancellationTokenSource = new CancellationTokenSource();
-        var cancellationToken = cancellationTokenSource.Token;
+        using var cts = new CancellationTokenSource();
+        var cancellationToken = cts.Token;
         var repository = CreateMongoBaseRepositoryOfType(entity, out var collection);
 
         // Act
