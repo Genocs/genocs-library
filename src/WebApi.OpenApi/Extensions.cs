@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.Extensions.DependencyInjection;
 using Swashbuckle.AspNetCore.Swagger;
+using Swashbuckle.AspNetCore.SwaggerGen;
 
 #if NET10_0_OR_GREATER
 using Microsoft.OpenApi;
@@ -162,8 +163,7 @@ public static class Extensions
                 }
             }
 
-            string documentationFile = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetEntryAssembly()?.GetName().Name}.xml");
-            c.IncludeXmlComments(documentationFile);
+            IncludeXmlCommentFiles(c, settings);
         });
 
         /*
@@ -241,6 +241,21 @@ public static class Extensions
                 c.RoutePrefix = routePrefix;
                 c.SwaggerEndpoint(specUrl, options.Title);
             });
+    }
+
+    private static void IncludeXmlCommentFiles(SwaggerGenOptions swaggerGenOptions, OpenApiOptions settings)
+    {
+        IReadOnlyList<string> xmlFiles = XmlCommentFileLocator.Resolve(
+            settings.IncludeXmlComments,
+            settings.IncludeReferencedAssemblyXmlComments,
+            settings.XmlCommentAssemblyPrefixes,
+            AppContext.BaseDirectory,
+            Assembly.GetEntryAssembly()?.GetName().Name);
+
+        foreach (string xmlFile in xmlFiles)
+        {
+            swaggerGenOptions.IncludeXmlComments(xmlFile);
+        }
     }
 
     private static void ApplyForwardedPrefix(OpenApiDocument document, HttpRequest request)

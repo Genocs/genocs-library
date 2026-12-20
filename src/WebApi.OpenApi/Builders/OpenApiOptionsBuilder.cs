@@ -60,6 +60,24 @@ internal sealed class OpenApiOptionsBuilder : IOpenApiOptionsBuilder
         return this;
     }
 
+    public IOpenApiOptionsBuilder IncludeXmlComments(bool includeXmlComments)
+    {
+        _options.IncludeXmlComments = includeXmlComments;
+        return this;
+    }
+
+    public IOpenApiOptionsBuilder IncludeReferencedAssemblyXmlComments(bool includeReferencedAssemblyXmlComments)
+    {
+        _options.IncludeReferencedAssemblyXmlComments = includeReferencedAssemblyXmlComments;
+        return this;
+    }
+
+    public IOpenApiOptionsBuilder WithXmlCommentAssemblyPrefixes(IEnumerable<string> prefixes)
+    {
+        _options.XmlCommentAssemblyPrefixes = prefixes?.Where(prefix => !string.IsNullOrWhiteSpace(prefix)).Select(prefix => prefix.Trim()).ToList();
+        return this;
+    }
+
     public IOpenApiOptionsBuilder WithDescription(string description)
     {
         _options.Description = description;

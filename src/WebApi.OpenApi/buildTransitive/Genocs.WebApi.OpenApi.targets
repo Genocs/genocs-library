@@ -1,0 +1,3 @@
+<Project>
+    <Import Project="..\build\Genocs.WebApi.OpenApi.targets" />
+</Project>
