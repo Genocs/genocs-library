@@ -117,9 +117,35 @@ Optional payload capture can be enabled via:
 - Baggage values are capped at `256` characters.
 - Duplicate baggage keys after normalization are ignored.
 
+## Data protection
+
+When `logger.dataProtection.enabled` is `true` (the default), Genocs.Logging redacts classified values:
+
+- `DataClassificationAttribute` with `Handling = never-log`, or PII / PCI / special-category without handling, is skipped as `[SKIPPED]`
+- `Handling = mask-last4` keeps only the configured suffix
+- `Handling = hash` writes a truncated SHA-256 value
+- captured JSON payloads redact configured property names such as `email` and `cardNumber`
+- CQRS handler templates format a redacted copy of the command or event
+
+```json
+{
+  "logger": {
+    "dataProtection": {
+      "enabled": true,
+      "skipPlaceholder": "[SKIPPED]",
+      "maskCharacter": "*",
+      "visibleSuffixLength": 4
+    }
+  }
+}
+```
+
+Scalar templates such as `{Email}` are not rewritten unless the value is destructured with `{@Customer}` or passed through the CQRS/payload redaction paths. This is a logging control, not a full compliance control.
+
 ## Configuration Notes
 
 - `logger.enabled` defaults to `true`. Set it to `false` to disable sink and enrichment wiring from `Genocs.Logging`.
+- `logger.dataProtection.enabled` defaults to `true`. Set it to `false` to disable skip, mask, and hash handling.
 - `logger.seq.enabled` requires a non-empty `logger.seq.url`.
 - `logger.loki.enabled` requires a non-empty `logger.loki.url`.
 - `MapLogLevelHandler` is a `POST` endpoint that expects a `level` query-string value (for example `/logging/level?level=Debug`).

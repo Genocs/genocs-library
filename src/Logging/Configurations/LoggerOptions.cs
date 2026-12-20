@@ -45,6 +45,11 @@ public class LoggerOptions
     /// </summary>
     public HttpPayloadOptions? HttpPayload { get; set; }
 
+    /// <summary>
+    /// Optional skip, mask, and hash settings for classified log values.
+    /// </summary>
+    public DataProtectionOptions? DataProtection { get; set; }
+
     public IDictionary<string, string>? MinimumLevelOverrides { get; set; }
 
     /// <summary>

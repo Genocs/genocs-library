@@ -1,4 +1,5 @@
-﻿using Serilog;
+﻿using Genocs.Logging.DataProtection;
+using Serilog;
 using Serilog.Events;
 
 namespace Genocs.Logging;
@@ -43,6 +44,7 @@ public static class StaticLogger
             .MinimumLevel.Override("Microsoft.AspNetCore.Routing", LogEventLevel.Debug)
             .MinimumLevel.Override("Microsoft.AspNetCore.Http", LogEventLevel.Debug)
             .MinimumLevel.Override("Microsoft.AspNetCore.Mvc", LogEventLevel.Debug)
+            .Destructure.With(new DataClassificationDestructuringPolicy())
             .Enrich.FromLogContext()
             .Enrich.WithThreadId()
             .Enrich.WithProperty("Application", "Genocs")
@@ -67,6 +69,7 @@ public static class StaticLogger
             .MinimumLevel.Override("Microsoft.AspNetCore.Routing", LogEventLevel.Warning)
             .MinimumLevel.Override("Microsoft.AspNetCore.Http", LogEventLevel.Warning)
             .MinimumLevel.Override("Microsoft.AspNetCore.Mvc", LogEventLevel.Warning)
+            .Destructure.With(new DataClassificationDestructuringPolicy())
             .Enrich.FromLogContext()
             .WriteTo.Console(outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} {Level:u3}] {Message:lj}{NewLine}{Exception}")
             .CreateLogger();

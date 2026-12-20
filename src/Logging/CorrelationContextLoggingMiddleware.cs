@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using Genocs.Logging.Configurations;
+using Genocs.Logging.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
@@ -21,11 +22,13 @@ public class CorrelationContextLoggingMiddleware : IMiddleware
 
     private readonly ILogger<CorrelationContextLoggingMiddleware> _logger;
     private readonly HttpPayloadOptions _payloadOptions;
+    private readonly DataProtectionOptions _dataProtectionOptions;
 
     public CorrelationContextLoggingMiddleware(ILogger<CorrelationContextLoggingMiddleware> logger, LoggerOptions loggerOptions)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _payloadOptions = NormalizePayloadOptions(loggerOptions?.HttpPayload ?? new HttpPayloadOptions());
+        _dataProtectionOptions = DataProtectionRedactor.Normalize(loggerOptions?.DataProtection);
     }
 
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
@@ -42,8 +45,9 @@ public class CorrelationContextLoggingMiddleware : IMiddleware
             string? requestBody = await ReadRequestBodyAsync(context.Request, context.RequestAborted);
             if (!string.IsNullOrWhiteSpace(requestBody))
             {
-                scopeData["HttpRequestBody"] = requestBody;
-                Activity.Current?.SetTag("http.request.body", requestBody);
+                string redactedRequestBody = JsonPayloadRedactor.Redact(requestBody, _dataProtectionOptions);
+                scopeData["HttpRequestBody"] = redactedRequestBody;
+                Activity.Current?.SetTag("http.request.body", redactedRequestBody);
             }
         }
 
@@ -68,7 +72,7 @@ public class CorrelationContextLoggingMiddleware : IMiddleware
                 {
                     // Response payload is only available after the request pipeline completes,
                     // so enrich the activity instead of mutating the request scope state.
-                    Activity.Current?.SetTag("http.response.body", responseBody);
+                    Activity.Current?.SetTag("http.response.body", JsonPayloadRedactor.Redact(responseBody, _dataProtectionOptions));
                 }
             }
             finally
