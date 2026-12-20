@@ -15,6 +15,7 @@
         <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.13" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.13" />
         <PackageReference Include="Scrutor" Version="7.0.0" />
+        <PackageReference Include="System.Text.Json" Version="10.0.16" />
     </ItemGroup>
 
     <!-- InternalsVisibleTo for unit tests -->
