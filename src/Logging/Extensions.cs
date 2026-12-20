@@ -1,6 +1,7 @@
 using Genocs.Common.Configurations;
 using Genocs.Core.Builders;
 using Genocs.Logging.Configurations;
+using Genocs.Logging.DataProtection;
 using Microsoft.ApplicationInsights.Extensibility;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -29,8 +30,23 @@ public static class Extensions
                                           Action<HostBuilderContext, LoggerConfiguration>? configure = null,
                                           string loggerSectionName = LoggerOptions.Position,
                                           string appSectionName = AppOptions.Position)
-        => hostBuilder
-            .ConfigureServices(services => services.AddSingleton<ILoggingService, LoggingService>())
+    {
+        if (string.IsNullOrWhiteSpace(loggerSectionName))
+        {
+            loggerSectionName = LoggerOptions.Position;
+        }
+
+        if (string.IsNullOrWhiteSpace(appSectionName))
+        {
+            appSectionName = AppOptions.Position;
+        }
+
+        return hostBuilder
+            .ConfigureServices((context, services) =>
+            {
+                services.AddSingleton<ILoggingService, LoggingService>();
+                services.TryAddSingleton(context.Configuration.GetOptions<LoggerOptions>(loggerSectionName) ?? new LoggerOptions());
+            })
             .UseSerilog((context, loggerConfiguration) =>
                 {
                     if (string.IsNullOrWhiteSpace(loggerSectionName))
@@ -49,6 +65,7 @@ public static class Extensions
                     MapOptions(loggerOptions, appOptions, loggerConfiguration, context.HostingEnvironment.EnvironmentName);
                     configure?.Invoke(context, loggerConfiguration);
                 });
+    }
 
     public static IEndpointConventionBuilder MapLogLevelHandler(this IEndpointRouteBuilder builder, string endpointRoute = "/logging/level")
         => builder.MapPost(endpointRoute, LevelSwitch);
@@ -65,6 +82,12 @@ public static class Extensions
         }
 
         LoggingLevelSwitch.MinimumLevel = GetLogEventLevel(loggerOptions.Level);
+
+        DataProtectionOptions dataProtection = DataProtectionRedactor.Normalize(loggerOptions.DataProtection);
+        if (dataProtection.Enabled)
+        {
+            loggerConfiguration.Destructure.With(new DataClassificationDestructuringPolicy(dataProtection));
+        }
 
         loggerConfiguration.Enrich.FromLogContext()
             .MinimumLevel.ControlledBy(LoggingLevelSwitch)

@@ -14,6 +14,10 @@ dotnet add package Genocs.Common
 
 Use this package to consume common contracts, primitives, and shared utility types across Genocs-based solutions.
 
+## Data protection
+
+`Genocs.Common.DataProtection` contains `DataClassificationAttribute` for marking DTO properties as public, internal, PII, special-category, or PCI data. The attribute has no Swagger dependency and can be reused by logging or other runtime policies.
+
 ## Support
 
 - Documentation Portal: https://genocs-blog.netlify.app/

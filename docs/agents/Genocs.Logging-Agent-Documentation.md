@@ -28,6 +28,7 @@ Use `Genocs.Logging` when you need to:
 - add correlation-context logging middleware to the HTTP pipeline
 - add command and event handler logging decorators to a Genocs CQRS setup
 - initialize an early bootstrap logger before the host is built
+- redact classified log values through skip, mask, and hash handling
 
 ## What This Package Does Not Do By Itself
 
@@ -37,7 +38,7 @@ Do not assume `Genocs.Logging` can:
 - create traces or metrics by itself
 - decorate query handlers
 - register CQRS handlers for you
-- sanitize secrets or redact payloads automatically
+- guarantee redaction of every scalar log value; scalar templates such as `{Email}` are unchanged unless the value is destructured or passed through CQRS/payload redaction
 - replace the need for `Genocs.Telemetry` when distributed tracing is required
 
 ## Safe Default Mental Model
@@ -239,6 +240,12 @@ If you want actual message templates, register an `IMessageToLogTemplateMapper` 
       "captureResponseBody": true,
       "maxBodyLength": 4096,
       "allowedContentTypes": ["application/json"]
+    },
+    "dataProtection": {
+      "enabled": true,
+      "skipPlaceholder": "[SKIPPED]",
+      "maskCharacter": "*",
+      "visibleSuffixLength": 4
     }
   }
 }
@@ -260,6 +267,7 @@ What this package actively uses:
 - `loki.*`
 - `azure.*`
 - `httpPayload.*`
+- `dataProtection.*`
 
 The package also reads the shared `app` section from `Genocs.Common.AppOptions` for enrichment fields such as application, instance, and version.
 
@@ -344,7 +352,7 @@ Fix: Confirm handlers are already registered, confirm the correct assembly is de
 Fix: Check `httpPayload.enabled`, capture flags, and strict media-type allowlist matching. Request body is available in request scope, while response body is captured after pipeline completion as `http.response.body` activity tag.
 
 7. Payload logs are too large or expose sensitive data.
-Fix: Disable payload capture, reduce `maxBodyLength`, tighten `allowedContentTypes`, or exclude sensitive properties at the sink level. Values less than or equal to `0` are normalized and very large values are capped to bounded limits.
+Fix: Keep `logger.dataProtection.enabled` at `true`, disable payload capture, reduce `maxBodyLength`, tighten `allowedContentTypes`, or exclude sensitive properties at the sink level. Values less than or equal to `0` are normalized and very large values are capped to bounded limits.
 
 8. Correlation baggage is missing or appears truncated.
 Fix: Correlation baggage enrichment is intentionally bounded. Only the first 32 entries are added to scope, keys are capped at 64 characters, values are capped at 256 characters, and duplicate normalized keys are ignored.

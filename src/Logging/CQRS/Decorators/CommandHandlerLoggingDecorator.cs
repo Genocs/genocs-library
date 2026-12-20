@@ -1,5 +1,7 @@
 using Genocs.Common.CQRS.Commands;
 using Genocs.Common.Types;
+using Genocs.Logging.Configurations;
+using Genocs.Logging.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SmartFormat;
@@ -13,6 +15,7 @@ internal sealed class CommandHandlerLoggingDecorator<TCommand>(ICommandHandler<T
     private readonly ICommandHandler<TCommand> _handler = handler;
     private readonly ILogger<CommandHandlerLoggingDecorator<TCommand>> _logger = logger;
     private readonly IMessageToLogTemplateMapper _mapper = serviceProvider.GetService<IMessageToLogTemplateMapper>() ?? new EmptyMessageToLogTemplateMapper();
+    private readonly DataProtectionOptions _dataProtection = DataProtectionRedactor.Normalize(serviceProvider.GetService<LoggerOptions>()?.DataProtection);
 
     public async Task HandleAsync(TCommand command, CancellationToken cancellationToken = default)
     {
@@ -46,13 +49,14 @@ internal sealed class CommandHandlerLoggingDecorator<TCommand>(ICommandHandler<T
             return;
         }
 
+        object logValue = DataProtectionRedactor.RedactObject(command, _dataProtection);
         if (isError)
         {
-            _logger.LogError(Smart.Format(message, command));
+            _logger.LogError(Smart.Format(message, logValue));
         }
         else
         {
-            _logger.LogInformation(Smart.Format(message, command));
+            _logger.LogInformation(Smart.Format(message, logValue));
         }
     }
 
