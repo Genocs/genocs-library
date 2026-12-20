@@ -28,6 +28,7 @@ Use `Genocs.WebApi.OpenApi` when you need to:
 - attach API title, version, description, server list, contact, license, and terms-of-service metadata
 - add a Bearer security scheme to the generated document
 - include XML comments from the entry assembly in the generated schema
+- emit `x-data-classification` extensions for properties marked with `DataClassificationAttribute`
 - patch endpoint metadata collected by `Genocs.WebApi` into the final OpenAPI document
 
 ## What This Package Does Not Do By Itself
@@ -263,6 +264,7 @@ Unsafe implication:
 - `AddSwaggerGen(...)`
 - `EnableAnnotations()`
 - `DocumentFilter<WebApiDocumentFilter>()`
+- `SchemaFilter<DataClassificationSchemaFilter>()` when `includeDataClassification` is `true`
 
 ### Relationship With Genocs.WebApi
 
@@ -315,6 +317,24 @@ Behavior:
 - non-controller actions fall back to default Swashbuckle behavior
 
 This exists to support downstream tooling that depends on stable operation IDs.
+
+## Data Classification Semantics
+
+When `includeDataClassification` is `true`, annotated properties receive OpenAPI vendor extensions:
+
+- `x-data-classification`
+- `x-regulations`
+- `x-sensitivity`
+- `x-handling`
+
+The attribute lives in `Genocs.Common.DataProtection` so DTOs and logging can use it without referencing Swashbuckle.
+
+Safe guidance:
+
+- annotate leaf properties, including properties inside nested types
+- keep a short human-readable note in `description` when the classification matters to API consumers
+- treat the extensions as metadata for tooling, not as a compliance control
+- set `includeDataClassification` to `false` to omit the extensions
 
 ## Security Metadata Semantics
 
@@ -381,6 +401,7 @@ Safe guidance:
         "licenseUrl": "https://opensource.org/license/mit/",
         "termsOfService": "https://example.com/terms",
         "includeSecurity": true,
+        "includeDataClassification": true,
         "servers": [
             {
                 "url": "https://api.example.com/orders",
@@ -409,6 +430,7 @@ What the package actively uses:
 - `licenseUrl`
 - `termsOfService`
 - `includeSecurity`
+- `includeDataClassification` (`true` by default)
 - `servers[].url`
 - `servers[].description`
 
@@ -446,6 +468,7 @@ Before generating code that depends on `Genocs.WebApi.OpenApi`, answer these que
 6. Does the host need full metadata fields such as license, terms, servers, and contact URLs, meaning configuration should be preferred over the fluent builder?
 7. Is the target framework `net10.0`, where security requirement and filter-schema behavior differ from `net8.0` and `net9.0`?
 8. Does the host want XML comments in the generated document, and is the XML file included in output?
+9. Does the host want data classification extensions on annotated DTO properties? The default is enabled through `includeDataClassification`.
 
 If any answer is unknown, prefer configuration-based setup, keep the route prefix explicit, and do not call `UseOpenApiDocs()` unless registration is confirmed.
 
@@ -512,6 +535,9 @@ Fix: Re-check the target framework. On `net10.0`, the custom filter currently em
 
 7. A second OpenAPI registration appears ignored.
 Fix: The package uses a single registry key, `docs.openapi`, so only the first successful registration is applied.
+
+8. Annotated properties have no `x-data-classification` extensions.
+Fix: Confirm `includeDataClassification` is not `false`, the property has `DataClassificationAttribute`, and the property is a leaf value rather than a `$ref` to a nested object or enum.
 
 ## Related Packages To Ask About
 

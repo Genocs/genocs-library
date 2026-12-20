@@ -29,6 +29,49 @@ Use this package to register OpenAPI generation and expose Swagger UI/document e
 - terms of service URL/text
 - server list via `WithServers(...)` or `AddServer(...)`
 - security inclusion via `IncludeSecurity(...)`
+- data classification extensions via `IncludeDataClassification(...)`
+
+## Data classification
+
+API authors can mark DTO properties with `Genocs.Common.DataProtection.DataClassificationAttribute`. When `openapi:includeDataClassification` is `true` (the default), the generated OpenAPI document adds machine-readable `x-` extensions on the property schema.
+
+```csharp
+public sealed class CustomerDto
+{
+    [DataClassification(DataClassification.Pii, Regulations = [Regulations.Gdpr], Sensitivity = "high")]
+    public string Email { get; set; } = string.Empty;
+
+    [DataClassification(DataClassification.Pci, Regulations = [Regulations.PciDss], Sensitivity = "critical", Handling = "mask-last4")]
+    public string CardNumber { get; set; } = string.Empty;
+}
+```
+
+```json
+"cardNumber": {
+  "type": "string",
+  "x-data-classification": "pci",
+  "x-regulations": ["pci-dss"],
+  "x-sensitivity": "critical",
+  "x-handling": "mask-last4"
+}
+```
+
+| Extension | Values |
+|---|---|
+| `x-data-classification` | `public`, `internal`, `pii`, `special-category`, `pci` |
+| `x-regulations` | `gdpr`, `pci-dss`, `ccpa` (extensible) |
+| `x-sensitivity` | `low`, `high`, `critical` |
+| `x-handling` | free text hint, e.g. `never-log`, `mask-last4`, `hash` |
+
+Set `openapi:includeDataClassification` to `false` to omit these extensions.
+
+This metadata informs clients and tooling. It is not a compliance control. PCI-DSS scope depends on how card data is actually handled; prefer tokenization.
+
+Known limitations:
+
+- Nested object and enum properties become `$ref` schemas, so annotate the leaf properties inside the nested type.
+- Class-level classification is not supported.
+- Query, route, and header parameters are not covered by the schema filter.
 
 ## Maintainer Validation
 

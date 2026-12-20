@@ -20,5 +20,6 @@ public interface IOpenApiOptionsBuilder
     IOpenApiOptionsBuilder WithServers(IEnumerable<OpenApiOptions.OpenApiServer> servers);
     IOpenApiOptionsBuilder AddServer(string url, string? description = null);
     IOpenApiOptionsBuilder IncludeSecurity(bool includeSecurity);
+    IOpenApiOptionsBuilder IncludeDataClassification(bool includeDataClassification);
     OpenApiOptions Build();
 }

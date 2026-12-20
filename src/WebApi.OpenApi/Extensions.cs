@@ -78,6 +78,11 @@ public static class Extensions
             c.EnableAnnotations();
             c.DocumentFilter<WebApiDocumentFilter>();
 
+            if (settings.IncludeDataClassification)
+            {
+                c.SchemaFilter<DataClassificationSchemaFilter>();
+            }
+
             c.SwaggerDoc(
                         settings.Name,
                         new OpenApiInfo

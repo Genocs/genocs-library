@@ -60,6 +60,12 @@ internal sealed class OpenApiOptionsBuilder : IOpenApiOptionsBuilder
         return this;
     }
 
+    public IOpenApiOptionsBuilder IncludeDataClassification(bool includeDataClassification)
+    {
+        _options.IncludeDataClassification = includeDataClassification;
+        return this;
+    }
+
     public IOpenApiOptionsBuilder WithDescription(string description)
     {
         _options.Description = description;

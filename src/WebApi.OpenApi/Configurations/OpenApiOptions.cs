@@ -97,6 +97,12 @@ public class OpenApiOptions
     public bool IncludeSecurity { get; set; }
 
     /// <summary>
+    /// Emit <c>x-data-classification</c> extensions for annotated properties.
+    /// Default is <c>true</c>.
+    /// </summary>
+    public bool IncludeDataClassification { get; set; } = true;
+
+    /// <summary>
     /// List of servers that support this API.
     /// </summary>
     public List<OpenApiServer>? Servers { get; set; }
