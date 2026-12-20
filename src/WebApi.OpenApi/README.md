@@ -29,6 +29,18 @@ Use this package to register OpenAPI generation and expose Swagger UI/document e
 - terms of service URL/text
 - server list via `WithServers(...)` or `AddServer(...)`
 - security inclusion via `IncludeSecurity(...)`
+- XML comment enrichment via `IncludeXmlComments(...)`, `IncludeReferencedAssemblyXmlComments(...)`, and `WithXmlCommentAssemblyPrefixes(...)`
+
+## XML Comments
+
+`AddOpenApiDocs()` loads XML documentation from the host output directory.
+
+- The entry assembly XML file is included when it exists.
+- Referenced assembly XML files are included by default, including contracts, domain, and package assemblies such as `Genocs.Common`.
+- Missing XML files are skipped, so Swagger generation continues without throwing.
+- NuGet consumers receive MSBuild targets that copy referenced assembly XML files into build and publish output.
+
+Referenced projects must generate XML documentation files. Keep those `.xml` files in the published output.
 
 ## Maintainer Validation
 

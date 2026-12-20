@@ -97,6 +97,25 @@ public class OpenApiOptions
     public bool IncludeSecurity { get; set; }
 
     /// <summary>
+    /// When <c>true</c>, Swashbuckle enriches the OpenAPI document from XML documentation files.
+    /// Default is <c>true</c>.
+    /// </summary>
+    public bool IncludeXmlComments { get; set; } = true;
+
+    /// <summary>
+    /// When <c>true</c>, XML comments from referenced assemblies are included in addition to the entry assembly.
+    /// Default is <c>true</c>.
+    /// </summary>
+    public bool IncludeReferencedAssemblyXmlComments { get; set; } = true;
+
+    /// <summary>
+    /// Optional assembly-name prefixes used to limit referenced XML comment files.
+    /// When empty, every referenced assembly with a matching XML file in the output directory is included.
+    /// The entry assembly is always eligible when <see cref="IncludeXmlComments"/> is <c>true</c>.
+    /// </summary>
+    public List<string>? XmlCommentAssemblyPrefixes { get; set; }
+
+    /// <summary>
     /// List of servers that support this API.
     /// </summary>
     public List<OpenApiServer>? Servers { get; set; }

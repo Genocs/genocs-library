@@ -27,7 +27,7 @@ Use `Genocs.WebApi.OpenApi` when you need to:
 - expose Swagger UI or ReDoc from the same ASP.NET Core app
 - attach API title, version, description, server list, contact, license, and terms-of-service metadata
 - add a Bearer security scheme to the generated document
-- include XML comments from the entry assembly in the generated schema
+- include XML comments from the entry assembly and referenced assemblies in the generated schema
 - patch endpoint metadata collected by `Genocs.WebApi` into the final OpenAPI document
 
 ## What This Package Does Not Do By Itself
@@ -295,14 +295,22 @@ Use the package-level quality gate to validate OpenApi changes:
 
 ### XML Comments
 
-The package always points Swashbuckle to:
+The package loads XML documentation files from `{AppContext.BaseDirectory}` when a matching `{AssemblyName}.dll` is present.
 
-- `{AppContext.BaseDirectory}/{EntryAssemblyName}.xml`
+Default behavior:
+
+- include the entry assembly XML file when it exists
+- include referenced assembly XML files, including contracts, domain, and package assemblies
+- skip missing files instead of throwing during Swagger generation
 
 Safe guidance:
 
-- enable XML documentation file generation in the host if you want comment-based enrichment
-- keep the XML file in the published output when using this package
+- enable XML documentation file generation in the host and in referenced API-facing projects
+- keep the XML files in the published output when using this package
+- NuGet consumers receive MSBuild targets that copy referenced assembly XML files into build and publish output
+- set `includeXmlComments` to `false` to disable comment enrichment
+- set `includeReferencedAssemblyXmlComments` to `false` to keep entry-assembly-only comments
+- set `xmlCommentAssemblyPrefixes` to limit referenced assemblies, for example `Genocs.`
 
 ### Custom Operation IDs
 
@@ -409,6 +417,9 @@ What the package actively uses:
 - `licenseUrl`
 - `termsOfService`
 - `includeSecurity`
+- `includeXmlComments` (`true` by default)
+- `includeReferencedAssemblyXmlComments` (`true` by default)
+- `xmlCommentAssemblyPrefixes`
 - `servers[].url`
 - `servers[].description`
 
@@ -430,7 +441,7 @@ When you cannot inspect source code, follow these rules:
 6. Do not assume `includeSecurity` produces the same OpenAPI security output on every target framework.
 7. Do not assume filter-generated schemas on `net10.0` are detailed or example-rich.
 8. Do not assume the package exposes multiple independently registered Swagger documents in one builder instance. Duplicate registration is blocked by the `docs.openapi` registry key.
-9. Do not assume XML comments are optional when the host depends on comment-enriched docs. The package always points Swashbuckle at the entry assembly XML file path.
+9. Do not assume XML comments come only from the entry assembly. By default the package also loads referenced assembly XML files that are present next to their assemblies in the output directory.
 10. Do not assume the Swagger UI or ReDoc spec URL is always a host-root path. `documentPath` defaults to `absolute` (`/swagger/{name}/swagger.json`). Set `documentPath` to `relative` when the UI is served behind a path-stripping reverse proxy.
 11. Do not assume `X-Forwarded-Prefix` changes **Try it out**. That happens only when `useForwardedPrefix` is `true` and the header is a single safe path prefix. Otherwise `openapi.servers` still control **Try it out**.
 
@@ -445,7 +456,7 @@ Before generating code that depends on `Genocs.WebApi.OpenApi`, answer these que
 5. Will the app call `UseOpenApiDocs()` only when registration succeeded?
 6. Does the host need full metadata fields such as license, terms, servers, and contact URLs, meaning configuration should be preferred over the fluent builder?
 7. Is the target framework `net10.0`, where security requirement and filter-schema behavior differ from `net8.0` and `net9.0`?
-8. Does the host want XML comments in the generated document, and is the XML file included in output?
+8. Does the host want XML comments in the generated document, and are the host and referenced assembly XML files included in output?
 
 If any answer is unknown, prefer configuration-based setup, keep the route prefix explicit, and do not call `UseOpenApiDocs()` unless registration is confirmed.
 
@@ -505,7 +516,7 @@ Fix: Set `useForwardedPrefix` to `true` and have the trusted proxy set `X-Forwar
 Fix: Confirm `includeSecurity = true`. On `net10.0`, remember that the Bearer definition is added but the security requirement block is not currently wired.
 
 5. XML-comment-enriched docs fail or lack descriptions.
-Fix: Generate the host XML documentation file and keep it in the output directory under the entry assembly name.
+Fix: Generate XML documentation files for the host and referenced API-facing projects, and keep those files in the output directory. Confirm `includeXmlComments` and `includeReferencedAssemblyXmlComments` are not disabled.
 
 6. Some Genocs endpoint schemas look too generic.
 Fix: Re-check the target framework. On `net10.0`, the custom filter currently emits string placeholder schemas for its patched endpoint entries.
