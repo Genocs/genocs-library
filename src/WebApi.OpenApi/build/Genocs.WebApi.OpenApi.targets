@@ -1,0 +1,24 @@
+<Project>
+    <Target Name="GenocsCollectReferencedAssemblyXmlDocumentation"
+            AfterTargets="ResolveReferences"
+            Condition="'$(GenocsOpenApiCopyXmlDocumentation)' == 'true'">
+        <ItemGroup>
+            <_GenocsReferencedAssembly Include="@(ReferenceCopyLocalPaths)" Condition="'%(Extension)' == '.dll'" />
+            <GenocsReferencedAssemblyXmlDocumentation Include="@(_GenocsReferencedAssembly->'%(RootDir)%(Directory)%(Filename).xml')" Condition="Exists('%(RootDir)%(Directory)%(Filename).xml')" />
+        </ItemGroup>
+    </Target>
+
+    <Target Name="GenocsCopyReferencedAssemblyXmlDocumentationToOutput"
+            AfterTargets="CopyFilesToOutputDirectory"
+            DependsOnTargets="GenocsCollectReferencedAssemblyXmlDocumentation"
+            Condition="'$(GenocsOpenApiCopyXmlDocumentation)' == 'true' AND '@(GenocsReferencedAssemblyXmlDocumentation)' != ''">
+        <Copy SourceFiles="@(GenocsReferencedAssemblyXmlDocumentation)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    </Target>
+
+    <Target Name="GenocsCopyReferencedAssemblyXmlDocumentationToPublish"
+            AfterTargets="Publish"
+            DependsOnTargets="GenocsCollectReferencedAssemblyXmlDocumentation"
+            Condition="'$(GenocsOpenApiCopyXmlDocumentation)' == 'true' AND '@(GenocsReferencedAssemblyXmlDocumentation)' != ''">
+        <Copy SourceFiles="@(GenocsReferencedAssemblyXmlDocumentation)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+    </Target>
+</Project>

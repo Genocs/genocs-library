@@ -27,7 +27,7 @@ Use `Genocs.WebApi.OpenApi` when you need to:
 - expose Swagger UI or ReDoc from the same ASP.NET Core app
 - attach API title, version, description, server list, contact, license, and terms-of-service metadata
 - add a Bearer security scheme to the generated document
-- include XML comments from the entry assembly in the generated schema
+- include XML comments from the entry assembly and referenced assemblies in the generated schema
 - emit `x-data-classification` extensions for properties marked with `DataClassificationAttribute`
 - patch endpoint metadata collected by `Genocs.WebApi` into the final OpenAPI document
 
@@ -91,7 +91,9 @@ Configuration:
         "version": "1.0.0",
         "description": "HTTP API for order management.",
         "routePrefix": "swagger",
-        "includeSecurity": true
+        "includeSecurity": true,
+        "includeXmlComments": true,
+        "includeReferencedAssemblyXmlComments": true
     }
 }
 ```
@@ -100,8 +102,11 @@ Effect:
 
 - registers Swagger generation services
 - registers the `WebApiDocumentFilter` used to merge Genocs endpoint metadata into the document
+- loads XML comments from the entry assembly and referenced assemblies when the matching `.xml` files are present in the output directory
 - exposes the JSON document at `/swagger/v1/swagger.json`
 - exposes Swagger UI at `/swagger`
+
+`includeXmlComments` and `includeReferencedAssemblyXmlComments` default to `true`, so a host can omit them unless it wants to disable comment enrichment.
 
 ### Recipe 2: ReDoc Instead Of Swagger UI
 
@@ -147,14 +152,16 @@ IGenocsBuilder genocs = builder
                 .WithDescription("HTTP API for order management.")
                 .WithRoutePrefix("swagger")
                 .WithContactName("Platform Team")
-                .IncludeSecurity(true));
+                .IncludeSecurity(true)
+                .IncludeXmlComments(true)
+                .IncludeReferencedAssemblyXmlComments(true));
 
 genocs.Build();
 ```
 
 Important limitation:
 
-- the fluent builder now supports the full `OpenApiOptions` surface, including contact email/url, license name/url, terms of service, and server entries
+- the fluent builder supports the full `OpenApiOptions` surface, including contact email/url, license name/url, terms of service, server entries, and XML comment settings
 
 ### Recipe 4: Use The Root Path For Docs
 
@@ -186,7 +193,7 @@ Effect:
 | `AddOpenApiDocs(Func<IOpenApiOptionsBuilder, IOpenApiOptionsBuilder>)` | Register OpenAPI options fluently in code | Supports the full `OpenApiOptions` surface, including servers and advanced metadata fields | Assuming server metadata must be configured only through raw `OpenApiOptions` |
 | `AddOpenApiDocs(OpenApiOptions settings)` | Register OpenAPI support from a fully materialized options object | No-ops when `settings.Enabled` is `false` or the registry key is already used | Expecting disabled registration to still provide services for `UseOpenApiDocs()` |
 | `UseOpenApiDocs()` | Expose the Swagger JSON document and either Swagger UI or ReDoc | Requires `OpenApiOptions` to have been registered successfully | Calling it when `AddOpenApiDocs(...)` was skipped, disabled, or missing |
-| `IOpenApiOptionsBuilder` | Build OpenAPI settings fluently | Supports complete option coverage, including contact, license, terms, and servers | Forgetting to use `WithServers(...)` or `AddServer(...)` when server metadata is needed |
+| `IOpenApiOptionsBuilder` | Build OpenAPI settings fluently | Supports complete option coverage, including contact, license, terms, servers, and XML comment settings | Forgetting to use `WithServers(...)` or `AddServer(...)` when server metadata is needed |
 
 ## Route And UI Semantics
 
@@ -291,20 +298,31 @@ Migration impact:
 
 Use the package-level quality gate to validate OpenApi changes:
 
-- `dotnet build src/Genocs.WebApi.OpenApi/Genocs.WebApi.OpenApi.csproj -f net10.0 -c Debug --nologo -warnaserror -p:BuildProjectReferences=false`
-- `dotnet test src/tests/Genocs.WebApi.OpenApi.UnitTests/Genocs.WebApi.OpenApi.UnitTests.csproj -c Debug --nologo`
+- `dotnet build src/WebApi.OpenApi/WebApi.OpenApi.csproj -f net10.0 -c Debug --nologo -warnaserror -p:BuildProjectReferences=false`
+- `dotnet test tests/WebApi.OpenApi.UnitTests/WebApi.OpenApi.UnitTests.csproj -c Debug --nologo`
 - `make validate-webapi-openapi`
 
 ### XML Comments
 
-The package always points Swashbuckle to:
+The package loads XML documentation files from `{AppContext.BaseDirectory}` when a matching `{AssemblyName}.dll` is present.
 
-- `{AppContext.BaseDirectory}/{EntryAssemblyName}.xml`
+Default behavior:
+
+- include the entry assembly XML file when it exists
+- include referenced assembly XML files, including contracts, domain, and package assemblies
+- skip missing files instead of throwing during Swagger generation
 
 Safe guidance:
 
-- enable XML documentation file generation in the host if you want comment-based enrichment
-- keep the XML file in the published output when using this package
+- enable XML documentation file generation in the host and in referenced API-facing projects
+- keep the XML files in the published output when using this package
+- NuGet consumers receive MSBuild targets that copy referenced assembly XML files into build and publish output
+- Dockerfiles that already run `dotnet publish` and copy the full publish folder do not need extra XML copy steps
+- do not add a host-level `IncludeXmlComments` loop after `AddOpenApiDocs()`; the package already loads the available XML files
+- set `includeXmlComments` to `false` to disable comment enrichment
+- set `includeReferencedAssemblyXmlComments` to `false` to keep entry-assembly-only comments
+- set `xmlCommentAssemblyPrefixes` to limit referenced assemblies, for example `Genocs.`
+- use `IncludeXmlComments(...)`, `IncludeReferencedAssemblyXmlComments(...)`, and `WithXmlCommentAssemblyPrefixes(...)` when configuring the same settings in code
 
 ### Custom Operation IDs
 
@@ -402,6 +420,9 @@ Safe guidance:
         "termsOfService": "https://example.com/terms",
         "includeSecurity": true,
         "includeDataClassification": true,
+        "includeXmlComments": true,
+        "includeReferencedAssemblyXmlComments": true,
+        "xmlCommentAssemblyPrefixes": [],
         "servers": [
             {
                 "url": "https://api.example.com/orders",
@@ -431,6 +452,9 @@ What the package actively uses:
 - `termsOfService`
 - `includeSecurity`
 - `includeDataClassification` (`true` by default)
+- `includeXmlComments` (`true` by default)
+- `includeReferencedAssemblyXmlComments` (`true` by default)
+- `xmlCommentAssemblyPrefixes`
 - `servers[].url`
 - `servers[].description`
 
@@ -447,12 +471,12 @@ When you cannot inspect source code, follow these rules:
 1. Do not assume `UseOpenApiDocs()` is safe when registration was skipped. It requires `OpenApiOptions` in DI.
 2. Do not assume `enabled = false` means `UseOpenApiDocs()` becomes a harmless no-op. In this package, disabled registration means the required service may never be added.
 3. Do not assume `Genocs.WebApi.OpenApi` is standalone. It expects `Genocs.WebApi` endpoint-definition services.
-4. Do not assume the fluent builder covers every option in `OpenApiOptions`.
+4. Do not assume a host still needs custom Swagger XML registration. Prefer the documented `openapi` settings or `IOpenApiOptionsBuilder` methods for XML comments.
 5. Do not assume `includeSecurity` configures runtime authentication.
 6. Do not assume `includeSecurity` produces the same OpenAPI security output on every target framework.
 7. Do not assume filter-generated schemas on `net10.0` are detailed or example-rich.
 8. Do not assume the package exposes multiple independently registered Swagger documents in one builder instance. Duplicate registration is blocked by the `docs.openapi` registry key.
-9. Do not assume XML comments are optional when the host depends on comment-enriched docs. The package always points Swashbuckle at the entry assembly XML file path.
+9. Do not assume XML comments come only from the entry assembly. By default the package also loads referenced assembly XML files that are present next to their assemblies in the output directory.
 10. Do not assume the Swagger UI or ReDoc spec URL is always a host-root path. `documentPath` defaults to `absolute` (`/swagger/{name}/swagger.json`). Set `documentPath` to `relative` when the UI is served behind a path-stripping reverse proxy.
 11. Do not assume `X-Forwarded-Prefix` changes **Try it out**. That happens only when `useForwardedPrefix` is `true` and the header is a single safe path prefix. Otherwise `openapi.servers` still control **Try it out**.
 
@@ -467,7 +491,7 @@ Before generating code that depends on `Genocs.WebApi.OpenApi`, answer these que
 5. Will the app call `UseOpenApiDocs()` only when registration succeeded?
 6. Does the host need full metadata fields such as license, terms, servers, and contact URLs, meaning configuration should be preferred over the fluent builder?
 7. Is the target framework `net10.0`, where security requirement and filter-schema behavior differ from `net8.0` and `net9.0`?
-8. Does the host want XML comments in the generated document, and is the XML file included in output?
+8. Does the host want XML comments in the generated document, and are the host and referenced assembly XML files included in output?
 9. Does the host want data classification extensions on annotated DTO properties? The default is enabled through `includeDataClassification`.
 
 If any answer is unknown, prefer configuration-based setup, keep the route prefix explicit, and do not call `UseOpenApiDocs()` unless registration is confirmed.
@@ -508,7 +532,18 @@ Safe response:
 
 Safe response:
 
-- use `AddOpenApiDocs(new OpenApiOptions { ... })` when the host needs fields not exposed by `IOpenApiOptionsBuilder`
+- use the fluent builder, including `IncludeXmlComments(...)`, `IncludeReferencedAssemblyXmlComments(...)`, and `WithXmlCommentAssemblyPrefixes(...)`
+- use `AddOpenApiDocs(new OpenApiOptions { ... })` only when the host already materializes a full options object
+
+### Task: "OpenAPI schemas lack descriptions for types from other assemblies"
+
+Safe response:
+
+- confirm the host uses a package version that loads referenced assembly XML comments
+- enable `GenerateDocumentationFile` on the host and referenced API-facing projects
+- keep the generated `.xml` files in build and publish output
+- leave `includeXmlComments` and `includeReferencedAssemblyXmlComments` enabled unless the host intentionally wants fewer descriptions
+- do not add a second host-level XML registration unless the installed package still documents entry-assembly-only comments
 
 ## Failure Modes And Troubleshooting
 
@@ -528,7 +563,7 @@ Fix: Set `useForwardedPrefix` to `true` and have the trusted proxy set `X-Forwar
 Fix: Confirm `includeSecurity = true`. On `net10.0`, remember that the Bearer definition is added but the security requirement block is not currently wired.
 
 5. XML-comment-enriched docs fail or lack descriptions.
-Fix: Generate the host XML documentation file and keep it in the output directory under the entry assembly name.
+Fix: Generate XML documentation files for the host and referenced API-facing projects, and keep those files in the output directory. Confirm `includeXmlComments` and `includeReferencedAssemblyXmlComments` are not disabled. For NuGet consumers, restore the package so its MSBuild targets can copy referenced `.xml` files into build and publish output. Docker publish does not need extra copy commands when the image already copies the full publish folder.
 
 6. Some Genocs endpoint schemas look too generic.
 Fix: Re-check the target framework. On `net10.0`, the custom filter currently emits string placeholder schemas for its patched endpoint entries.
@@ -550,7 +585,7 @@ Fix: Confirm `includeDataClassification` is not `false`, the property has `DataC
 
 ## One-Line Recommendation For Agents
 
-If you only know that `Genocs.WebApi.OpenApi` is installed, compose it with `Genocs.WebApi`, register it once through `AddOpenApiDocs(...)`, prefer configuration when full metadata is needed, and call `UseOpenApiDocs()` only when registration definitely succeeded.
+If you only know that `Genocs.WebApi.OpenApi` is installed, compose it with `Genocs.WebApi`, register it once through `AddOpenApiDocs(...)`, prefer configuration when full metadata is needed, keep XML documentation files in the output directory, and call `UseOpenApiDocs()` only when registration definitely succeeded.
 
 
 

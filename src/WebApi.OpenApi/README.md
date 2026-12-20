@@ -72,6 +72,18 @@ Known limitations:
 - Nested object and enum properties become `$ref` schemas, so annotate the leaf properties inside the nested type.
 - Class-level classification is not supported.
 - Query, route, and header parameters are not covered by the schema filter.
+- XML comment enrichment via `IncludeXmlComments(...)`, `IncludeReferencedAssemblyXmlComments(...)`, and `WithXmlCommentAssemblyPrefixes(...)`
+
+## XML Comments
+
+`AddOpenApiDocs()` loads XML documentation from the host output directory.
+
+- The entry assembly XML file is included when it exists.
+- Referenced assembly XML files are included by default, including contracts, domain, and package assemblies such as `Genocs.Common`.
+- Missing XML files are skipped, so Swagger generation continues without throwing.
+- NuGet consumers receive MSBuild targets that copy referenced assembly XML files into build and publish output.
+
+Referenced projects must generate XML documentation files. Keep those `.xml` files in the published output.
 
 ## Maintainer Validation
 

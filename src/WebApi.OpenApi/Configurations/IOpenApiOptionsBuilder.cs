@@ -21,5 +21,8 @@ public interface IOpenApiOptionsBuilder
     IOpenApiOptionsBuilder AddServer(string url, string? description = null);
     IOpenApiOptionsBuilder IncludeSecurity(bool includeSecurity);
     IOpenApiOptionsBuilder IncludeDataClassification(bool includeDataClassification);
+    IOpenApiOptionsBuilder IncludeXmlComments(bool includeXmlComments);
+    IOpenApiOptionsBuilder IncludeReferencedAssemblyXmlComments(bool includeReferencedAssemblyXmlComments);
+    IOpenApiOptionsBuilder WithXmlCommentAssemblyPrefixes(IEnumerable<string> prefixes);
     OpenApiOptions Build();
 }
