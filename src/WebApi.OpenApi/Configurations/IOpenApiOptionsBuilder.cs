@@ -24,8 +24,5 @@ public interface IOpenApiOptionsBuilder
     IOpenApiOptionsBuilder IncludeReferencedAssemblyXmlComments(bool includeReferencedAssemblyXmlComments);
     IOpenApiOptionsBuilder WithXmlCommentAssemblyPrefixes(IEnumerable<string> prefixes);
     IOpenApiOptionsBuilder IncludeDataClassification(bool includeDataClassification);
-    IOpenApiOptionsBuilder IncludeXmlComments(bool includeXmlComments);
-    IOpenApiOptionsBuilder IncludeReferencedAssemblyXmlComments(bool includeReferencedAssemblyXmlComments);
-    IOpenApiOptionsBuilder WithXmlCommentAssemblyPrefixes(IEnumerable<string> prefixes);
     OpenApiOptions Build();
 }
