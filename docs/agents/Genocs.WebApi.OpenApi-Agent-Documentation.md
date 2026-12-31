@@ -456,6 +456,9 @@ What the package actively uses:
 - `includeReferencedAssemblyXmlComments` (`true` by default)
 - `xmlCommentAssemblyPrefixes`
 - `includeDataClassification` (`true` by default)
+- `includeXmlComments` (`true` by default)
+- `includeReferencedAssemblyXmlComments` (`true` by default)
+- `xmlCommentAssemblyPrefixes`
 - `servers[].url`
 - `servers[].description`
 
