@@ -12,7 +12,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="MassTransit.RabbitMQ" Version="[8.5.8]" />
+        <PackageReference Include="MassTransit.RabbitMQ" Version="[9.3.2]" />
     </ItemGroup>
 
     <ItemGroup>
